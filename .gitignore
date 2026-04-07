@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Large source binaries (kept locally, not in repo)
+*.zip
+*.traineddata
+*.pdf
+
+# Uncompressed sources (we ship the compressed version in docs/)
+commentaries-on-5th-canto-bhagavatam-danavir-goswami.md
+
+# Editor / OS junk
+*.swp
+*~
+.idea/
+.vscode/

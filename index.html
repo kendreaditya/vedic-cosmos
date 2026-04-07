@@ -1,0 +1,2292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Vedic Cosmos — 5th Canto Śrīmad-Bhāgavatam (interactive)</title>
+<style>
+  :root {
+    --bg: #07080b;
+    --panel: rgba(16, 18, 24, 0.78);
+    --panel-solid: #101218;
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --panel-border-strong: rgba(255, 255, 255, 0.14);
+    --accent: #7dd3fc;
+    --accent-strong: #38bdf8;
+    --accent-dim: #475569;
+    --accent-glow: rgba(125, 211, 252, 0.18);
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --text-faint: #64748b;
+    --ok: #4ade80;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --gap: 6px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 13px; line-height: 1.5;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  #c { position: fixed; inset: 0; display: block; }
+
+  .panel {
+    position: fixed;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.04) inset,
+      0 24px 48px -12px rgba(0,0,0,0.55),
+      0 2px 8px rgba(0,0,0,0.4);
+    user-select: none;
+  }
+  .panel h2 {
+    margin: 0 0 10px 0;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 600;
+  }
+  .panel h2:not(:first-child) { margin-top: 18px; }
+  .panel h3 {
+    margin: 14px 0 4px 0;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 600;
+  }
+
+  #title {
+    top: 16px; left: 16px;
+    max-width: 320px;
+  }
+  #title .t1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  #title .t2 {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  #title .t3 {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  #controls {
+    top: 16px; right: 16px;
+    width: 248px;
+    max-height: calc(100vh - 280px);
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .controls-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px 12px 18px;
+    border-bottom: 1px solid var(--panel-border);
+    flex-shrink: 0;
+  }
+  .controls-header .label {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  #minimize-btn {
+    width: 24px; height: 24px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  #minimize-btn:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: var(--panel-border-strong);
+    color: var(--text);
+  }
+  #minimize-btn .icon { display: block; transition: transform 0.25s ease; }
+  #controls.collapsed #minimize-btn .icon { transform: rotate(180deg); }
+
+  #controls-body {
+    padding: 14px 18px 18px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+  }
+  #controls-body::-webkit-scrollbar { width: 8px; }
+  #controls-body::-webkit-scrollbar-track { background: transparent; }
+  #controls-body::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+  }
+  #controls-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.14);
+  }
+  #controls.collapsed {
+    max-height: 50px;
+    width: 200px;
+  }
+  #controls.collapsed #controls-body { display: none; }
+
+  #controls-body button, #controls-body .toggle {
+    display: block;
+    width: 100%;
+    margin: 4px 0;
+    background: rgba(255,255,255,0.03);
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-sm);
+    padding: 7px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-weight: 500;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  #controls-body button:hover, #controls-body .toggle:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: var(--panel-border-strong);
+    color: var(--text);
+  }
+  #controls-body .toggle.on {
+    background: var(--accent-glow);
+    border-color: rgba(125, 211, 252, 0.4);
+    color: var(--accent);
+  }
+  #controls-body .row {
+    display: flex; gap: 4px;
+  }
+  #controls-body .row button { flex: 1; text-align: center; }
+  #controls-body .scale-btn.active {
+    background: var(--accent-glow);
+    border-color: rgba(125, 211, 252, 0.5);
+    color: var(--accent);
+  }
+  #controls .hint {
+    display: block;
+    color: var(--text-faint);
+    margin: 6px 0 4px;
+    font-size: 10.5px;
+    line-height: 1.5;
+  }
+  #controls .hint b { color: var(--text-dim); font-weight: 600; }
+
+  #info {
+    bottom: 16px; left: 16px;
+    width: 360px;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+  #info::-webkit-scrollbar { width: 8px; }
+  #info::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.08); border-radius: 4px;
+  }
+  #info .name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  #info .iast {
+    font-size: 11px;
+    color: var(--text-faint);
+    font-style: italic;
+    margin-top: 2px;
+  }
+  #info .desc {
+    margin-top: 10px;
+    color: var(--text-dim);
+    line-height: 1.55;
+  }
+  #info table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    border-top: 1px solid var(--panel-border);
+  }
+  #info td {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--panel-border);
+    font-size: 11px;
+  }
+  #info td:first-child { color: var(--text-faint); width: 42%; }
+  #info td:last-child {
+    color: var(--text);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  #info .source {
+    margin-top: 10px;
+    font-size: 10px;
+    color: var(--text-faint);
+    font-style: italic;
+  }
+
+  #legend {
+    bottom: 16px; right: 16px;
+    width: 220px;
+    font-size: 11px;
+  }
+  #legend .row { display: flex; align-items: center; gap: 10px; margin: 5px 0; }
+  #legend .swatch {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  #legend .label { color: var(--text-dim); }
+
+  #help {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--text-faint);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-align: center;
+    pointer-events: none;
+    background: rgba(16, 18, 24, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--panel-border);
+  }
+
+  #toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(16, 18, 24, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--accent);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  #toast.show { opacity: 1; }
+
+  a { color: var(--accent); }
+  hr { border: none; border-top: 1px solid var(--panel-border); margin: 12px 0; }
+  small { color: var(--text-faint); }
+
+  /* Split-view chrome — only visible when body.split is set. */
+  #split-divider {
+    position: fixed; top: 0; left: 50%;
+    width: 1px; height: 100%;
+    background: linear-gradient(to bottom,
+      transparent,
+      rgba(125, 211, 252, 0.3) 10%,
+      rgba(125, 211, 252, 0.3) 90%,
+      transparent);
+    z-index: 5;
+    display: none;
+    pointer-events: none;
+  }
+  .split-header {
+    position: fixed; top: 10px;
+    padding: 6px 14px;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: rgba(16, 18, 24, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    z-index: 5;
+    display: none;
+    pointer-events: none;
+    font-weight: 600;
+  }
+  #vedic-header  { left: 50%; transform: translateX(calc(-100% - 10px)); }
+  #modern-header { left: 50%; transform: translateX(10px); }
+  body.split #split-divider,
+  body.split .split-header { display: block; }
+</style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="split-divider"></div>
+  <div id="vedic-header"  class="split-header">Vedic — origin = Mt. Sumeru</div>
+  <div id="modern-header" class="split-header">Modern — origin = Earth</div>
+
+  <div id="title" class="panel">
+    <div class="t1">Vedic Cosmos</div>
+    <div class="t2">Śrīmad-Bhāgavatam · 5th Canto, Ch. 16–26</div>
+    <div class="t3">A navigable 3D reconstruction of the cosmology described by Śukadeva Gosvāmī, with dimensions from the verses and Sanskrit commentaries.</div>
+  </div>
+
+  <div id="controls" class="panel">
+    <div class="controls-header">
+      <span class="label">Controls</span>
+      <button id="minimize-btn" title="Minimize panel" aria-label="Minimize panel">
+        <span class="icon">−</span>
+      </button>
+    </div>
+    <div id="controls-body">
+    <h2 style="margin-top:0">Scale</h2>
+    <div class="row">
+      <button id="scale-hybrid" class="scale-btn">Hybrid</button>
+      <button id="scale-true" class="scale-btn active">True 1:1</button>
+    </div>
+    <small id="scale-hint" class="hint">
+      <b>True 1:1 — default.</b> Every feature at its real proportional size, 1 unit = 100,000 yojanas. Universe is 5,000 units across; Brahmapurī is 0.1 units. Scroll to zoom in hard.
+    </small>
+
+    <h2>Compare</h2>
+    <button id="compare-toggle" class="scale-btn">Compare with Modern</button>
+    <small id="compare-hint" class="hint">
+      Default ON — side-by-side, shared camera. Both views are <b>geocentric</b>: Mt. Sumeru at origin on the left, planet Earth at origin on the right.
+    </small>
+
+    <h2>Orientation</h2>
+    <button id="vertical-toggle" class="scale-btn active">Vertical solar system</button>
+    <small id="vertical-hint" class="hint">
+      Default ON — rotates the modern solar system 90° so it stacks vertically above Earth, mirroring the Vedic vertical loka stack.
+    </small>
+
+    <h2>Camera</h2>
+    <button data-cam="overview">Overview (universe)</button>
+    <button data-cam="meru">Mt. Sumeru</button>
+    <button data-cam="brahmapuri">Brahmapurī summit</button>
+    <button data-cam="jambu">Jambūdvīpa</button>
+    <button data-cam="dvipas">Seven dvīpas (top)</button>
+    <button data-cam="manasottara">Sun's orbit</button>
+    <button data-cam="lokaloka">Lokāloka wall</button>
+    <button data-cam="vertical">Vertical loka stack</button>
+    <button data-cam="lower">Lower lokas + Ananta</button>
+    <h3>Comparison shots</h3>
+    <button data-cam="earthSumeru">Earth vs Sumeru</button>
+    <button data-cam="solar">Solar system vs Bhū-maṇḍala</button>
+    <button data-cam="galaxy">Galaxy vs Brahmāṇḍa</button>
+
+    <h2>Animation</h2>
+    <div class="toggle on" data-toggle="sun">Sun chariot ◐ ON</div>
+    <div class="toggle on" data-toggle="stars">Śiśumāra-cakra ◐ ON</div>
+    <div class="toggle on" data-toggle="solar">Planet orbits ◐ ON</div>
+
+    <h2>Layers</h2>
+    <div class="toggle on" data-toggle="shell">Brahmāṇḍa shell</div>
+    <div class="toggle on" data-toggle="oceans">Oceans</div>
+    <div class="toggle on" data-toggle="varshas">9 varṣas</div>
+    <div class="toggle on" data-toggle="cities">8 Lokapāla cities</div>
+    <div class="toggle on" data-toggle="vstack">Vertical bodies</div>
+    <div class="toggle on" data-toggle="lower">Lower lokas</div>
+    <div class="toggle on" data-toggle="labels">Labels</div>
+    </div>
+  </div>
+
+  <div id="info" class="panel">
+    <div class="name">Click any feature</div>
+    <div class="iast">to see verses, dimensions, and commentator notes</div>
+    <div class="desc">
+      The universe (<i>Brahmāṇḍa</i>) is an egg-shaped sphere 500 million yojanas across.
+      At its geometric center is the Sun. 100,000 yojanas below the Sun lies the flat disk of <i>Bhū-maṇḍala</i>,
+      with golden Mt. <i>Sumeru</i> at its center.
+      <br/><br/>
+      Use the camera buttons to fly between features, or click any object directly.
+      <br/><br/>
+      <small>Default view: <b>True 1:1 scale</b> + side-by-side modern cosmology. Switch to Hybrid scale for log-compressed distances, or Horizontal solar for the modern disc layout. All dimensions in the info panels are the <b>true</b> values from the verses.</small>
+    </div>
+  </div>
+
+  <div id="legend" class="panel">
+    <h2>Oceans</h2>
+    <div class="row"><div class="swatch" style="background:#3b6ed1"></div><div class="label">Lavaṇoda — salt water</div></div>
+    <div class="row"><div class="swatch" style="background:#c98a2e"></div><div class="label">Surāsāgara — liquor</div></div>
+    <div class="row"><div class="swatch" style="background:#e9c75a"></div><div class="label">Ghṛtoda — clarified butter</div></div>
+    <div class="row"><div class="swatch" style="background:#f1ead8"></div><div class="label">Kṣīroda — milk</div></div>
+    <div class="row"><div class="swatch" style="background:#dac9a3"></div><div class="label">Dadhi-maṇḍoda — yogurt</div></div>
+    <div class="row"><div class="swatch" style="background:#7fcfb6"></div><div class="label">Svādūdaka — sweet water</div></div>
+  </div>
+
+  <div id="help">drag to orbit · scroll to zoom · right-drag to pan · click any feature for info</div>
+  <div id="toast"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// =============================================================================
+// COSMOLOGY DATA — every value sourced from VedicCosmology.md §XI
+// All dimensions in YOJANAS (1 yojana ≈ 8 miles)
+// =============================================================================
+const COS = {
+  yojanaToMile: 8,
+  universe: {
+    diameter: 500_000_000,            // SB 5.20.38
+    sunToShell: 250_000_000,          // SB 5.20.43
+  },
+  bhuMandala: {
+    diameter: 500_000_000,            // SB 5.20.38
+    sunOffsetAbove: 100_000,          // Viśvanātha on 5.21.11 (Sun is 100k yoj above the disk)
+  },
+  meru: {
+    totalHeight: 100_000,             // SB 5.16.7
+    aboveSurface: 84_000,
+    rootDepth: 16_000,
+    baseWidth: 16_000,                // base = at the disk surface
+    summitWidth: 32_000,              // wider at top — inverted cone
+  },
+  buttresses: [
+    { name: 'Mandara',     iast: 'Mandara',     dir: 'E', tree: 'Mango (cūta)',    azimuth:  90 },
+    { name: 'Merumandara', iast: 'Merumandara', dir: 'S', tree: 'Jambū (rose-apple)', azimuth: 180 },
+    { name: 'Suparshva',   iast: 'Supārśva',    dir: 'W', tree: 'Kadamba',         azimuth: 270 },
+    { name: 'Kumuda',      iast: 'Kumuda',      dir: 'N', tree: 'Banyan (vaṭa)',   azimuth:   0 },
+  ],
+  buttressSize: { width: 10_000, height: 10_000 },          // SB 5.16.11
+  buttressTree: { height: 1_100, trunkPerim: 100 },          // SB 5.16.12
+  brahmapuri: { side: 10_000 },                              // SB 5.16.28
+  lokapalaCities: [
+    { name: 'Indra',  iast: 'Indra',  dir: 'E',  azimuth:  90 },
+    { name: 'Agni',   iast: 'Agni',   dir: 'SE', azimuth: 135 },
+    { name: 'Yama',   iast: 'Yama',   dir: 'S',  azimuth: 180 },
+    { name: 'Nirrti', iast: 'Nirṛti', dir: 'SW', azimuth: 225 },
+    { name: 'Varuna', iast: 'Varuṇa', dir: 'W',  azimuth: 270 },
+    { name: 'Vayu',   iast: 'Vāyu',   dir: 'NW', azimuth: 315 },
+    { name: 'Kubera', iast: 'Kubera', dir: 'N',  azimuth:   0 },
+    { name: 'Isana',  iast: 'Īśāna',  dir: 'NE', azimuth:  45 },
+  ],
+  lokapalaSide: 2_500,                                       // Vijayadhvaja on 5.16.29
+  jambudvipa: { width: 100_000 },                             // Viśvanātha on 5.16.5
+  varshas: [
+    // 9 regions of Jambūdvīpa, arranged around Ilāvṛta-center.
+    { name: 'Ilavrita',   iast: 'Ilāvṛta',     pos: 'C',  desc: 'Square central region containing Mt. Sumeru.' },
+    { name: 'Bhadrasva',  iast: 'Bhadrāśva',   pos: 'E',  desc: 'East of Ilāvṛta. Mt. Mālyavān forms its boundary.' },
+    { name: 'Ketumala',   iast: 'Ketumāla',    pos: 'W',  desc: 'West of Ilāvṛta. Mt. Gandhamādana forms its boundary.' },
+    { name: 'Ramyaka',    iast: 'Ramyaka',     pos: 'N1', desc: 'First varṣa north of Ilāvṛta.' },
+    { name: 'Hiranmaya',  iast: 'Hiraṇmaya',   pos: 'N2', desc: 'Second varṣa north of Ilāvṛta.' },
+    { name: 'Kuru',       iast: 'Kuru',        pos: 'N3', desc: 'Northernmost varṣa.' },
+    { name: 'Harivarsha', iast: 'Harivarṣa',   pos: 'S1', desc: 'First varṣa south of Ilāvṛta.' },
+    { name: 'Kimpurusha', iast: 'Kimpuruṣa',   pos: 'S2', desc: 'Second varṣa south of Ilāvṛta.' },
+    { name: 'Bharata',    iast: 'Bhārata',     pos: 'S3', desc: 'Southernmost varṣa. The land of action (karma-bhūmi).' },
+  ],
+  ilavritaSide: 34_000,                                      // square reading (Śrīdhara/Viśvanātha)
+  varshaLength: 9_000,                                       // SB 5.16.6 — N/S varṣa width along Y axis-ish
+  boundaryMt: { width: 2_000, height: 10_000 },              // SB 5.16.8–9
+  dvipas: [
+    // Concentric ring islands. Width doubles each step starting at Plakṣa.
+    // Each is followed by an ocean of equal width.
+    // Inner radius starts at 50,000 (Jambū edge).
+    { idx: 0, name: 'Jambu',    iast: 'Jambūdvīpa',   width: 100_000,    radius: 50_000, color: 0xc8a25b },
+    { idx: 1, name: 'Plaksha',  iast: 'Plakṣadvīpa',  width: 200_000,    color: 0x9b6e3a, ocean: { name: 'Lavanoda',     iast: 'Lavaṇoda',     subst: 'salt water',     color: 0x3b6ed1 } },
+    { idx: 2, name: 'Salmali',  iast: 'Śālmalīdvīpa', width: 400_000,    color: 0x6e4a26, ocean: { name: 'Surasagara',   iast: 'Surāsāgara',   subst: 'liquor',         color: 0xc98a2e } },
+    { idx: 3, name: 'Kusha',    iast: 'Kuśadvīpa',    width: 800_000,    color: 0x8a7340, ocean: { name: 'Ghritoda',    iast: 'Ghṛtoda',      subst: 'clarified butter', color: 0xe9c75a } },
+    { idx: 4, name: 'Kraunca',  iast: 'Krauñcadvīpa', width: 1_600_000,  color: 0x5c3a1e, ocean: { name: 'Kshiroda',    iast: 'Kṣīroda',      subst: 'milk',           color: 0xf1ead8 } },
+    { idx: 5, name: 'Shaka',    iast: 'Śākadvīpa',    width: 3_200_000,  color: 0x735030, ocean: { name: 'Dadhi-mandoda', iast: 'Dadhi-maṇḍoda', subst: 'yogurt',       color: 0xdac9a3 } },
+    { idx: 6, name: 'Pushkara', iast: 'Puṣkaradvīpa', width: 6_400_000,  color: 0xa68a4f, ocean: { name: 'Svadudaka',   iast: 'Svādūdaka',    subst: 'sweet water',    color: 0x7fcfb6 } },
+  ],
+  manasottara: { width: 10_000, height: 10_000, radiusFromMeru: 15_750_000 }, // SB 5.20.30
+  goldenLand: { width: 15_750_000 },                          // Viśvanātha — matches sun chariot axle
+  lokaloka: { radiusFromMeru: 125_000_000, height: 125_000_000 }, // SB 5.20.38
+  alokaVarsha: { width: 125_000_000 },                        // SB 5.20.42
+  sunChariot: {
+    mainAxle: 15_750_000,           // Vīrarāghava on 5.21.13
+    verticalAxle: 3_937_500,        // Śrīdhara on 5.21.14
+    seat: { l: 3_600_000, w: 900_000 },
+    yoke: { l: 3_600_000, w: 900_000 },
+    horses: 7,
+    orbitalRadius: 15_750_000,
+    orbitalCirc: 95_100_000,
+  },
+  // Vertical celestial stack (Y position = height ABOVE the disk in yoj)
+  vertical: [
+    { name: 'Sun',      iast: 'Sūrya',     y: 100_000,   diameter: 10_000, color: 0xffd06b, source: 'SB 5.21.*' },
+    { name: 'Moon',     iast: 'Candra',    y: 200_000,   diameter: 20_000, color: 0xece5cf, source: 'SB 5.22.8' },
+    { name: 'Stars',    iast: 'Nakṣatra',  y: 500_000,   diameter:  4_000, color: 0xffffff, source: 'SB 5.22.11' },
+    { name: 'Venus',    iast: 'Śukra',     y: 700_000,   diameter:  3_000, color: 0xfff1bd, source: 'SB 5.22.12' },
+    { name: 'Mercury',  iast: 'Budha',     y: 900_000,   diameter:  3_000, color: 0xc0d4ff, source: 'SB 5.22.13' },
+    { name: 'Mars',     iast: 'Maṅgala',   y: 1_100_000, diameter:  3_000, color: 0xff7a4a, source: 'SB 5.22.14' },
+    { name: 'Jupiter',  iast: 'Bṛhaspati', y: 1_300_000, diameter:  4_000, color: 0xf6c378, source: 'SB 5.22.15' },
+    { name: 'Saturn',   iast: 'Śani',      y: 1_500_000, diameter:  3_500, color: 0xb59060, source: 'SB 5.22.16' },
+    { name: 'Saptarshi',iast: 'Saptarṣi',  y: 2_600_000, diameter:  6_000, color: 0xfff5cf, source: 'SB 5.22.17' },
+    { name: 'Dhruvaloka',iast:'Dhruvaloka',y: 3_900_000, diameter:  8_000, color: 0xfff8e0, source: 'SB 5.23.1' },
+    { name: 'Maharloka',iast: 'Maharloka', y: 13_900_000,diameter: 12_000, color: 0xd6c9a4, source: 'Śukadeva on 5.16.1' },
+    { name: 'Janaloka', iast: 'Janaloka',  y: 33_900_000,diameter: 12_000, color: 0xc9b08a, source: 'Śukadeva on 5.16.1' },
+    { name: 'Tapoloka', iast: 'Tapoloka',  y: 113_900_000,diameter:14_000, color: 0xae8a55, source: 'Śukadeva on 5.16.1' },
+    { name: 'Satyaloka',iast: 'Satyaloka', y: 233_900_000,diameter:18_000, color: 0xfff0a8, source: 'Śukadeva on 5.16.1' },
+  ],
+  // Lower lokas (Y is NEGATIVE — below the disk surface)
+  // Cavities only, per Viśvanātha on 5.24.7 (NOT disk-spanning layers)
+  lower: [
+    { name: 'Atala',    iast: 'Atala',    yTop:  -16_000, yBot:  -26_000 },
+    { name: 'Vitala',   iast: 'Vitala',   yTop:  -26_000, yBot:  -36_000 },
+    { name: 'Sutala',   iast: 'Sutala',   yTop:  -36_000, yBot:  -46_000 },
+    { name: 'Talatala', iast: 'Talātala', yTop:  -46_000, yBot:  -56_000 },
+    { name: 'Mahatala', iast: 'Mahātala', yTop:  -56_000, yBot:  -66_000 },
+    { name: 'Rasatala', iast: 'Rasātala', yTop:  -66_000, yBot:  -76_000 },
+    { name: 'Patala',   iast: 'Pātāla',   yTop:  -76_000, yBot:  -86_000 },
+  ],
+  ananta: { y: -116_000 },  // Pātāla floor (-86k) - 30k more = -116k. SB 5.25.1
+};
+
+// =============================================================================
+// MODERN COSMOLOGY DATA — for the side-by-side comparison view.
+// All distances/radii converted to YOJANAS using 1 yoj ≈ 12.875 km (8 mi).
+// 1 AU = 149,597,870.7 km ≈ 11,621,176 yoj
+// 1 light-year ≈ 7.342e8 yoj    1 parsec ≈ 2.394e9 yoj
+// =============================================================================
+const KM_PER_YOJ = 12.875;
+const AU_YOJ = 11_621_176;
+const LY_YOJ = 7.342e8;
+
+const MOD = {
+  sun: {
+    name: 'Sun',
+    radius: 696_340 / KM_PER_YOJ,                  // ≈ 54,084 yoj
+    color: 0xffd060, emissive: 0xff9020,
+  },
+  // Planets — orbital semi-major axis in AU, equatorial radius in km.
+  // We render orbits as circles in the disk plane, planets as small spheres.
+  planets: [
+    { name: 'Mercury', orbitAU: 0.387, radiusKm:  2_440, color: 0xb8b0a0 },
+    { name: 'Venus',   orbitAU: 0.723, radiusKm:  6_052, color: 0xeed7a0 },
+    { name: 'Earth',   orbitAU: 1.000, radiusKm:  6_371, color: 0x4a8be0 },
+    { name: 'Mars',    orbitAU: 1.524, radiusKm:  3_390, color: 0xd8623a },
+    { name: 'Jupiter', orbitAU: 5.203, radiusKm: 69_911, color: 0xd7b787 },
+    { name: 'Saturn',  orbitAU: 9.537, radiusKm: 58_232, color: 0xead8a0 },
+    { name: 'Uranus',  orbitAU: 19.19, radiusKm: 25_362, color: 0x9fd9e6 },
+    { name: 'Neptune', orbitAU: 30.07, radiusKm: 24_622, color: 0x4f75d4 },
+  ],
+  // Moon orbits Earth at this geocentric distance.
+  moon: { orbitKm: 384_400, radiusKm: 1_737 },
+  asteroidBelt: { innerAU: 2.2, outerAU: 3.2 },
+  pluto:        { orbitAU: 39.48, radiusKm: 1_188 },
+  heliopause:   { distAU: 120 },                   // ~ termination of solar wind
+  oortCloud:    { outerAU: 100_000 },              // ~ outer Oort
+  proxima:      { distLY: 4.2465, name: 'Proxima Centauri' },
+  milkyWay:     { radiusLY: 50_000 },              // half of 100k ly disc
+  andromeda:    { distLY: 2.537e6, name: 'Andromeda (M31)' },
+  observable:   { radiusLY: 46.5e9 },              // 46.5 Gly comoving radius
+};
+
+// =============================================================================
+// SCALE FUNCTIONS
+//
+// The fundamental challenge: features span 50,000:1 in scale (Brahmapurī
+// 10,000 yoj → universe 500,000,000 yoj). True-scale rendering would make
+// Mt. Sumeru a single pixel against the 250 million yoj universe radius.
+//
+// Two modes the user can toggle between:
+//
+//   HYBRID — within Jambūdvīpa (r ≤ 50,000 yoj): linear, so Meru / Brahmapurī /
+//   cities keep their true geometric proportions to one another. Beyond
+//   Jambūdvīpa: log compression, so all 7 dvīpas, Mānasottara, and Lokāloka
+//   are visible simultaneously. **Default — meant for understanding.**
+//
+//   TRUE — every dimension uses one global linear scale, 1 unit = 100,000
+//   yojanas (~800,000 miles). The universe is then 5,000 units across, Mt.
+//   Sumeru is 1 unit tall, and Brahmapurī is a 0.1×0.1 unit dot. You'll
+//   need to zoom in significantly to see anything inside Jambūdvīpa.
+//   **This is the dimensions-as-stated-in-the-text view.**
+//
+// rV(yoj) = visual radial distance for a given yojana value.
+// yV(yoj) = visual vertical distance (signed).
+// =============================================================================
+let scaleMode = 'true';  // 'hybrid' or 'true' — default: true 1:1
+
+// Layer + animation toggles. Declared up front so initLayerGroups() can read them.
+const toggleState = {
+  sun: true, stars: true, solar: true,
+  shell: true, oceans: true, varshas: true, cities: true, vstack: true, lower: true, labels: true,
+};
+
+// HYBRID-SCALE constants
+const LIN_SCALE_H = 1 / 10_000;          // 1 visual unit = 10,000 yoj in linear region
+const LIN_R_H = 50_000;                  // Edge of Jambūdvīpa = where compression starts
+const LIN_R_VIS_H = LIN_R_H * LIN_SCALE_H;  // = 5 visual units
+const LOG_R_K_H = 14;                    // visual units per decade beyond LIN_R
+const LIN_Y_H = 100_000;                 // Linear region for Y axis (covers Meru profile)
+const LIN_Y_VIS_H = LIN_Y_H * LIN_SCALE_H;  // = 10 visual units
+const LOG_Y_K_H = 4.5;
+
+// TRUE-SCALE constant: 1 visual unit = 100,000 yojanas
+const TRUE_SCALE = 1 / 100_000;
+
+function rV(yoj) {
+  if (scaleMode === 'true') return yoj * TRUE_SCALE;
+  if (yoj <= LIN_R_H) return yoj * LIN_SCALE_H;
+  return LIN_R_VIS_H + Math.log10(yoj / LIN_R_H) * LOG_R_K_H;
+}
+function yV(yoj) {
+  if (scaleMode === 'true') return yoj * TRUE_SCALE;
+  const sign = Math.sign(yoj);
+  const a = Math.abs(yoj);
+  if (a <= LIN_Y_H) return sign * a * LIN_SCALE_H;
+  return sign * (LIN_Y_VIS_H + Math.log10(a / LIN_Y_H) * LOG_Y_K_H);
+}
+
+// Format yojanas for display
+function fmtYoj(y) {
+  if (y >= 1e9) return (y / 1e9).toFixed(2) + ' billion yoj';
+  if (y >= 1e6) return (y / 1e6).toFixed(2) + ' million yoj';
+  if (y >= 1e3) return (y / 1e3).toFixed(0) + ',000 yoj';
+  return y.toLocaleString() + ' yoj';
+}
+function fmtMi(y) {
+  const mi = y * COS.yojanaToMile;
+  if (mi >= 1e9) return (mi / 1e9).toFixed(2) + ' billion mi';
+  if (mi >= 1e6) return (mi / 1e6).toFixed(2) + ' million mi';
+  if (mi >= 1e3) return (mi / 1e3).toFixed(0) + ',000 mi';
+  return mi.toLocaleString() + ' mi';
+}
+
+// =============================================================================
+// SCENES — Vedic on the left, Modern (split mode) on the right.
+// Both share one camera + OrbitControls so pan/zoom are perfectly synced.
+// =============================================================================
+const vedicScene = new THREE.Scene();
+vedicScene.background = new THREE.Color(0x05010f);
+vedicScene.fog = new THREE.FogExp2(0x05010f, 0.0010);
+
+const modernScene = new THREE.Scene();
+modernScene.background = new THREE.Color(0x05010f);
+modernScene.fog = null;  // managed in applyModeCameraLimits
+
+let compareMode = false;  // toggled by the Compare button (enabled at startup)
+let verticalSolar = true; // rotate the modern solar system 90° so it's vertical
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.05, 5000);
+camera.position.set(3500, 2400, 3500);  // true-mode overview default
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+// Label renderers (overlay DOM elements pinned to 3D coordinates).
+// vedicLabelRenderer is always present; in split mode it shrinks to half width.
+// modernLabelRenderer is created lazily when compare mode is first enabled.
+const vedicLabelRenderer = new CSS2DRenderer();
+vedicLabelRenderer.setSize(window.innerWidth, window.innerHeight);
+vedicLabelRenderer.domElement.style.position = 'fixed';
+vedicLabelRenderer.domElement.style.top = '0';
+vedicLabelRenderer.domElement.style.left = '0';
+vedicLabelRenderer.domElement.style.pointerEvents = 'none';
+document.body.appendChild(vedicLabelRenderer.domElement);
+
+let modernLabelRenderer = null;
+function ensureModernLabelRenderer() {
+  if (modernLabelRenderer) return modernLabelRenderer;
+  modernLabelRenderer = new CSS2DRenderer();
+  modernLabelRenderer.setSize(window.innerWidth / 2, window.innerHeight);
+  modernLabelRenderer.domElement.style.position = 'fixed';
+  modernLabelRenderer.domElement.style.top = '0';
+  modernLabelRenderer.domElement.style.left = '50%';
+  modernLabelRenderer.domElement.style.pointerEvents = 'none';
+  document.body.appendChild(modernLabelRenderer.domElement);
+  return modernLabelRenderer;
+}
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 0.05;
+controls.maxDistance = 1000;
+controls.target.set(0, 0, 0);  // true-mode overview default
+
+// Apply per-mode camera + control limits and adjust the star/shell environment.
+function applyModeCameraLimits() {
+  if (scaleMode === 'true') {
+    camera.near = 0.001;
+    camera.far  = 50_000;
+    controls.minDistance = 0.001;
+    controls.maxDistance = 20_000;
+    vedicScene.fog = null;   // fog math breaks with this dynamic range
+    modernScene.fog = null;
+  } else {
+    camera.near = 0.05;
+    camera.far  = 5000;
+    controls.minDistance = 0.05;
+    controls.maxDistance = 1000;
+    vedicScene.fog = new THREE.FogExp2(0x05010f, 0.0010);
+    modernScene.fog = new THREE.FogExp2(0x05010f, 0.0010);
+  }
+  camera.updateProjectionMatrix();
+}
+
+// Lighting — Vedic
+vedicScene.add(new THREE.AmbientLight(0xffffff, 0.45));
+const fillLight = new THREE.DirectionalLight(0xa0b0ff, 0.4);
+fillLight.position.set(-50, 80, -30);
+vedicScene.add(fillLight);
+// sunLight is created fresh inside buildSunChariot() so it ends up parented
+// to sunRig and rebuilds correctly on scale-mode toggle.
+let sunLight = null;
+
+// Lighting — Modern
+modernScene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const modernFill = new THREE.DirectionalLight(0xfff0c0, 0.4);
+modernFill.position.set(50, 80, 30);
+modernScene.add(modernFill);
+
+// Star background — the void outside the universe. Scale-mode-aware.
+let starField = null;
+let modernStarField = null;
+function makeStarPoints(count, innerR, outerR, opacity = 0.12) {
+  const starGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const r = innerR + Math.random() * (outerR - innerR);
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i*3]     = r * Math.sin(phi) * Math.cos(theta);
+    positions[i*3 + 1] = r * Math.cos(phi);
+    positions[i*3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.9, sizeAttenuation: false, transparent: true, opacity });
+  return new THREE.Points(starGeo, starMat);
+}
+function buildStarField() {
+  if (starField) {
+    starField.geometry.dispose();
+    starField.material.dispose();
+    vedicScene.remove(starField);
+  }
+  const innerR = (scaleMode === 'true') ? 3000 : 250;
+  const outerR = (scaleMode === 'true') ? 18000 : 1700;
+  starField = makeStarPoints(1200, innerR, outerR);
+  vedicScene.add(starField);
+}
+function buildModernStarField() {
+  if (modernStarField) {
+    modernStarField.geometry.dispose();
+    modernStarField.material.dispose();
+    modernScene.remove(modernStarField);
+  }
+  const innerR = (scaleMode === 'true') ? 3000 : 250;
+  const outerR = (scaleMode === 'true') ? 18000 : 1700;
+  modernStarField = makeStarPoints(1200, innerR, outerR);
+  modernScene.add(modernStarField);
+}
+buildStarField();
+
+// =============================================================================
+// FEATURE REGISTRY (for raycasting + click → info panel)
+//
+// Everything that gets rebuilt on a scale toggle lives under `worldRoot`.
+// On rebuild we dispose all of its descendants and recreate from the data.
+// =============================================================================
+const worldRoot = new THREE.Group();
+vedicScene.add(worldRoot);
+
+// Modern cosmology root — built lazily on first compare-mode toggle.
+const modernRoot = new THREE.Group();
+modernScene.add(modernRoot);
+
+let features = [];
+let layerGroups = {};
+let sunRig = null;
+
+function initLayerGroups() {
+  layerGroups = {
+    shell: new THREE.Group(),
+    oceans: new THREE.Group(),
+    varshas: new THREE.Group(),
+    cities: new THREE.Group(),
+    vstack: new THREE.Group(),
+    lower: new THREE.Group(),
+    labels: new THREE.Group(),
+  };
+  for (const k in layerGroups) {
+    layerGroups[k].visible = toggleState[k];
+    worldRoot.add(layerGroups[k]);
+  }
+}
+
+// Convenience: add a top-level mesh into the rebuildable world.
+function worldAdd(obj) { worldRoot.add(obj); }
+
+function registerFeature(mesh, info) {
+  mesh.userData = info;
+  features.push(mesh);
+}
+
+// Wipe and rebuild all geometry. Used when scale mode toggles.
+function clearWorld() {
+  // Recursively dispose geometries / materials and remove DOM labels.
+  worldRoot.traverse((obj) => {
+    if (obj.isMesh || obj.isLineSegments || obj.isPoints) {
+      obj.geometry?.dispose();
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) m?.dispose?.();
+    }
+    if (obj.isCSS2DObject) {
+      obj.element?.parentNode?.removeChild(obj.element);
+    }
+  });
+  while (worldRoot.children.length > 0) worldRoot.remove(worldRoot.children[0]);
+  features = [];
+  sunRig = null;
+}
+
+// Make a CSS label
+function makeLabel(text, className = '') {
+  const div = document.createElement('div');
+  div.textContent = text;
+  div.style.cssText = `
+    color: #f6ecd6;
+    font-size: 10px;
+    font-family: -apple-system, "SF Pro Text", Inter, sans-serif;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.7);
+    pointer-events: none;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+  `;
+  if (className === 'major') {
+    div.style.fontSize = '12px';
+    div.style.color = '#ffc66b';
+    div.style.fontWeight = '600';
+    div.style.letterSpacing = '0.08em';
+    div.style.textTransform = 'uppercase';
+  }
+  return new CSS2DObject(div);
+}
+
+// =============================================================================
+// BUILDERS
+// =============================================================================
+
+// --- Brahmāṇḍa shell (the cosmic egg)
+function buildBrahmanda() {
+  // True radius is 250M yoj. In hybrid mode that maps to ~78 visual units,
+  // and we round up to 95 to leave headroom around the disk; in true mode it
+  // becomes 2,500 units. Either way: use the active scale.
+  const r = (scaleMode === 'true') ? rV(COS.universe.diameter / 2) : 95;
+  const geo = new THREE.SphereGeometry(r, 64, 48);
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x6a4ad9,
+    transparent: true, opacity: 0.06,
+    side: THREE.BackSide,
+    depthWrite: false,
+  });
+  const shell = new THREE.Mesh(geo, mat);
+  // Slight ovoid (egg shape) — squash along Z slightly
+  shell.scale.set(1.0, 1.04, 1.0);
+  layerGroups.shell.add(shell);
+
+  // Wireframe lines for the shell
+  const wireGeo = new THREE.SphereGeometry(r, 32, 16);
+  const wireMat = new THREE.LineBasicMaterial({ color: 0x6a4ad9, transparent: true, opacity: 0.16 });
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(wireGeo), wireMat);
+  wire.scale.set(1.0, 1.04, 1.0);
+  layerGroups.shell.add(wire);
+  wireGeo.dispose();
+
+  registerFeature(shell, {
+    name: 'Brahmāṇḍa',
+    iast: 'the Cosmic Egg',
+    desc: 'The egg-shaped universe enclosing all 14 lokas. Its interior diameter is 500 million yojanas. The Sun sits at its exact geometric center; everything we see hangs from that center.',
+    rows: [
+      ['Diameter', fmtYoj(COS.universe.diameter), fmtMi(COS.universe.diameter)],
+      ['Radius',   fmtYoj(COS.universe.diameter / 2)],
+      ['Sun → shell', fmtYoj(COS.universe.sunToShell)],
+    ],
+    source: 'SB 5.20.38, 5.20.43',
+  });
+}
+
+// --- Bhū-maṇḍala (the great flat disk)
+function buildBhuMandala() {
+  const visR = rV(COS.universe.diameter / 2);
+  const geo = new THREE.RingGeometry(0.001, visR, 96, 1);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x4a3520,
+    roughness: 0.95,
+    metalness: 0.05,
+    side: THREE.DoubleSide,
+    transparent: true, opacity: 0.5,
+  });
+  const disk = new THREE.Mesh(geo, mat);
+  disk.rotation.x = -Math.PI / 2;
+  // Disk sits at Y = -100,000 yoj relative to the universal center (= where the Sun is).
+  // We choose the disk surface as Y = 0 for the model and place the Sun above.
+  disk.position.y = 0;
+  worldAdd(disk);
+
+  registerFeature(disk, {
+    name: 'Bhū-maṇḍala',
+    iast: 'the Great Earthly Disk',
+    desc: 'The earthly plane: a flat disk 500 million yojanas in diameter, sitting 100,000 yojanas below the Sun. Per Śrīvaṁśīdhara, this is a flat plate — the "lotus leaf" simile is iconographic, not 3D.',
+    rows: [
+      ['Diameter',     fmtYoj(COS.bhuMandala.diameter)],
+      ['Radius',       fmtYoj(COS.bhuMandala.diameter / 2)],
+      ['Below the Sun', fmtYoj(COS.bhuMandala.sunOffsetAbove)],
+      ['Shape',        'flat disk (lotus-leaf metaphor)'],
+    ],
+    source: 'SB 5.20.38; Viśvanātha & Śrīvaṁśīdhara on 5.21.11',
+  });
+}
+
+// --- Mt. Sumeru (golden inverted cone)
+function buildMeru() {
+  const baseR = rV(COS.meru.baseWidth / 2);    // half-width at the disk surface
+  const summitR = rV(COS.meru.summitWidth / 2); // half-width at top
+  const heightAbove = yV(COS.meru.aboveSurface);
+  const heightRoot  = yV(COS.meru.rootDepth);
+
+  // Above-surface portion (inverted cone — wider at top)
+  // CylinderGeometry(radiusTop, radiusBottom, height)
+  const geoAbove = new THREE.CylinderGeometry(summitR, baseR, heightAbove, 48, 1, false);
+  const matMeru = new THREE.MeshStandardMaterial({
+    color: 0xd9a93a, roughness: 0.35, metalness: 0.85,
+    emissive: 0x3a2200, emissiveIntensity: 0.25,
+  });
+  const meruAbove = new THREE.Mesh(geoAbove, matMeru);
+  meruAbove.position.y = heightAbove / 2;
+  worldAdd(meruAbove);
+
+  // Below-surface root (still cone, narrows as it descends)
+  const geoRoot = new THREE.CylinderGeometry(baseR, baseR * 0.8, heightRoot, 48, 1, false);
+  const meruRoot = new THREE.Mesh(geoRoot, matMeru.clone());
+  meruRoot.material.color.setHex(0x9a7020);
+  meruRoot.position.y = -heightRoot / 2;
+  worldAdd(meruRoot);
+
+  registerFeature(meruAbove, {
+    name: 'Mt. Sumeru',
+    iast: 'Sumeru-parvata',
+    desc: 'The golden axis-mountain at the center of Bhū-maṇḍala. Shaped like an inverted cone — wider at the summit (32,000 yoj) than at its base (16,000 yoj). The summit holds Brahmapurī, the city of Brahmā, ringed by the eight Lokapāla cities.',
+    rows: [
+      ['Total height',   fmtYoj(COS.meru.totalHeight)],
+      ['Above surface',  fmtYoj(COS.meru.aboveSurface)],
+      ['Root depth',     fmtYoj(COS.meru.rootDepth)],
+      ['Base width',     fmtYoj(COS.meru.baseWidth)],
+      ['Summit width',   fmtYoj(COS.meru.summitWidth)],
+      ['Material',       'gold'],
+    ],
+    source: 'SB 5.16.7; Śrīdhara on 5.16.7',
+  });
+  registerFeature(meruRoot, {
+    name: 'Mt. Sumeru (root)',
+    iast: 'Sumeru — subterranean portion',
+    desc: 'The 16,000 yojanas of Meru that descend below the disk surface. The lower lokas form a column beneath this root.',
+    rows: [
+      ['Root depth', fmtYoj(COS.meru.rootDepth)],
+      ['Base width', fmtYoj(COS.meru.baseWidth)],
+    ],
+    source: 'SB 5.16.7',
+  });
+
+  // Label on Meru summit
+  const lbl = makeLabel('SUMERU', 'major');
+  lbl.position.set(0, heightAbove + 0.3, 0);
+  layerGroups.labels.add(lbl);
+}
+
+// --- Four buttress mountains around Meru
+function buildButtresses() {
+  const baseR = rV(COS.meru.baseWidth / 2);
+  const w = rV(COS.buttressSize.width) - 0;       // visual width of one buttress
+  const h = yV(COS.buttressSize.height);
+  // Place each one tangent to Meru's base footprint (inner edge touches Meru base).
+  const dist = baseR + w / 2 + 0.05;
+
+  for (const b of COS.buttresses) {
+    const grp = new THREE.Group();
+    const geo = new THREE.BoxGeometry(w, h, w);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x8b5a2b, roughness: 0.85, metalness: 0.1,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = h / 2;
+    grp.add(m);
+
+    // Tree on top
+    const treeH = yV(COS.buttressTree.height);
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.02, 0.03, treeH * 0.5, 8),
+      new THREE.MeshStandardMaterial({ color: 0x4a2a10, roughness: 0.9 })
+    );
+    trunk.position.y = h + treeH * 0.25;
+    grp.add(trunk);
+    const canopy = new THREE.Mesh(
+      new THREE.SphereGeometry(treeH * 0.55, 12, 10),
+      new THREE.MeshStandardMaterial({ color: 0x2d6a3e, roughness: 0.8 })
+    );
+    canopy.position.y = h + treeH * 0.65;
+    grp.add(canopy);
+
+    // Position around Meru
+    const az = b.azimuth * Math.PI / 180;
+    grp.position.set(Math.sin(az) * dist, 0, Math.cos(az) * dist);
+
+    worldAdd(grp);
+
+    registerFeature(m, {
+      name: `Mt. ${b.iast}`,
+      iast: `${b.iast} — buttress of Meru, ${b.dir}`,
+      desc: `One of the four "buttress" mountains supporting Mt. Sumeru. ${b.iast} stands to the ${b.dir} and bears a giant ${b.tree.toLowerCase()} tree on its summit. Each buttress is 10,000 yojanas square, with a tree 1,100 yojanas tall.`,
+      rows: [
+        ['Direction',       b.dir],
+        ['Width × Width',   `${fmtYoj(COS.buttressSize.width)} × ${fmtYoj(COS.buttressSize.width)}`],
+        ['Height',          fmtYoj(COS.buttressSize.height)],
+        ['Tree species',    b.tree],
+        ['Tree height',     fmtYoj(COS.buttressTree.height)],
+      ],
+      source: 'SB 5.16.11–12',
+    });
+  }
+}
+
+// --- Brahmapurī (city of Brahmā) on Meru's summit
+function buildBrahmapuri() {
+  const summitY = yV(COS.meru.aboveSurface);
+  const side = rV(COS.brahmapuri.side);   // full side length
+  const halfSide = side / 2;
+  // City height is unspecified in the text. Use a small visible block.
+  const h = (scaleMode === 'true') ? side * 0.5 : 0.15;
+
+  const geo = new THREE.BoxGeometry(side, h, side);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xfff2c0, roughness: 0.4, metalness: 0.6,
+    emissive: 0x4a3a10, emissiveIntensity: 0.4,
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(0, summitY + h / 2, 0);
+  worldAdd(m);
+
+  // A spire indicating the city
+  const spire = new THREE.Mesh(
+    new THREE.ConeGeometry(halfSide * 0.3, h * 4, 6),
+    mat.clone()
+  );
+  spire.position.set(0, summitY + h * 2.5, 0);
+  worldAdd(spire);
+
+  registerFeature(m, {
+    name: 'Brahmapurī',
+    iast: 'the City of Brahmā',
+    desc: 'The dwelling of Lord Brahmā at the very center of Mt. Sumeru\'s summit. A square city 10,000 yojanas on a side, surrounded by the eight cities of the Lokapālas. From here Brahmā oversees the universe.',
+    rows: [
+      ['Shape', 'square city'],
+      ['Side',  fmtYoj(COS.brahmapuri.side)],
+      ['Area',  fmtYoj(COS.brahmapuri.side) + ' squared'],
+    ],
+    source: 'SB 5.16.28',
+  });
+}
+
+// --- 8 Lokapāla cities ringing Brahmapurī
+function buildLokapalaCities() {
+  const summitY = yV(COS.meru.aboveSurface);
+  const summitR = rV(COS.meru.summitWidth / 2);
+  const brahmaHalf = rV(COS.brahmapuri.side) / 2;
+  const cityFull = rV(COS.lokapalaSide);
+  const cityHalf = cityFull / 2;
+  const cityH = (scaleMode === 'true') ? cityFull * 0.4 : 0.12;
+
+  // Place each city just outside Brahmapurī's perimeter
+  const cityCenterR = brahmaHalf + cityHalf + (scaleMode === 'true' ? cityFull * 0.1 : 0.05);
+
+  for (const city of COS.lokapalaCities) {
+    const az = city.azimuth * Math.PI / 180;
+    const x = Math.sin(az) * cityCenterR;
+    const z = Math.cos(az) * cityCenterR;
+
+    const geo = new THREE.BoxGeometry(cityFull, cityH, cityFull);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xe8dcc0, roughness: 0.5, metalness: 0.3,
+      emissive: 0x2a2010, emissiveIntensity: 0.2,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, summitY + cityH / 2, z);
+    layerGroups.cities.add(m);
+
+    registerFeature(m, {
+      name: `City of ${city.iast}`,
+      iast: `${city.iast}-purī`,
+      desc: `One of the eight cities of the Lokapālas (guardians of the directions), arranged around Brahmapurī on Mt. Sumeru's summit. ${city.iast} guards the ${city.dir} quarter. When the Sun's chariot reaches this city it is noon for ${city.iast}, sunrise for the city 90° east, sunset for the city 90° west, and midnight for the city directly opposite.`,
+      rows: [
+        ['Direction',  city.dir],
+        ['Side',       fmtYoj(COS.lokapalaSide)],
+        ['Position',   '90° apart on Brahmapurī perimeter'],
+      ],
+      source: 'SB 5.16.29; Vijayadhvaja, Giridhara',
+    });
+  }
+}
+
+// --- 9 varṣas of Jambūdvīpa (cardinal layout around Ilāvṛta)
+function buildVarshas() {
+  // Ilāvṛta is the central square. The N/S/E/W varṣas tile out from it.
+  // Use the SQUARE Ilāvṛta reading (Śrīdhara/Viśvanātha): 34,000 × 34,000.
+  // Use a thin Y offset above the disk so they're visible without z-fighting.
+  const yOff = 0.02;
+  const ilSide = rV(COS.ilavritaSide / 2) * 2;  // visual side of Ilavrita
+  // Inner Jambūdvīpa boundary at radius rV(50,000)
+  const jambuR = rV(COS.jambudvipa.width / 2);
+
+  // For visual simplicity, layout 9 varṣas as a 3x3 grid that fills Jambūdvīpa.
+  // Center cell = Ilavrita; surrounding 8 = the other 8 varṣas, mapped by direction.
+  // Each cell ~ jambuR * 2 / 3 wide
+  const cell = (jambuR * 2) / 3;
+
+  const grid = {
+    'C':  [0, 0],     // Ilavrita
+    'E':  [1, 0],     // Bhadrasva
+    'W':  [-1, 0],    // Ketumala
+    'N1': [0, 1/3],   // Ramyaka (close to center)
+    'N2': [0, 2/3],   // Hiranmaya
+    'N3': [0, 1],     // Kuru (outer N)
+    'S1': [0, -1/3],  // Harivarsha
+    'S2': [0, -2/3],  // Kimpurusha
+    'S3': [0, -1],    // Bharata (outer S)
+  };
+
+  // Color palette for varṣas
+  const colors = {
+    'Ilavrita':   0x6c5520,
+    'Bhadrasva':  0x8a6a30,
+    'Ketumala':   0x8a6a30,
+    'Ramyaka':    0x76582a,
+    'Hiranmaya':  0x826030,
+    'Kuru':       0x90703a,
+    'Harivarsha': 0x76582a,
+    'Kimpurusha': 0x826030,
+    'Bharata':    0x9a7842,   // Bharata = our karma-bhumi, slightly distinct
+  };
+
+  for (const v of COS.varshas) {
+    const [gx, gz] = grid[v.pos];
+    let geo;
+    if (v.pos === 'C') {
+      geo = new THREE.BoxGeometry(ilSide, 0.08, ilSide);
+    } else {
+      // N/S strips full Jambū width × 1/3 cell deep
+      // E/W strips 1/3 cell wide × full Ilavrita height
+      if (v.pos.startsWith('N') || v.pos.startsWith('S')) {
+        geo = new THREE.BoxGeometry(jambuR * 2, 0.08, cell * 0.66);
+      } else {
+        geo = new THREE.BoxGeometry(cell * 0.66, 0.08, ilSide);
+      }
+    }
+    const mat = new THREE.MeshStandardMaterial({
+      color: colors[v.name],
+      roughness: 0.9, metalness: 0.05,
+      transparent: true, opacity: 0.85,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    let x = gx * cell;
+    let z = -gz * cell;  // negative because south is +Z in our convention but the grid uses +y for north
+    // Actually we said: +Z = N, -Z = S, +X = E, -X = W
+    // The grid coords [gx, gz] use gx for E-W, gz for N-S where +1 = N
+    // So we want: world X = gx*cell, world Z = -gz*cell? No: +gz = N, +Z = N, so world Z = +gz*cell? But that puts Bharata (gz=-1) at -Z which is south. ✓
+    z = gz * cell;
+    m.position.set(x, yOff, z);
+    layerGroups.varshas.add(m);
+
+    registerFeature(m, {
+      name: v.iast + '-varṣa',
+      iast: v.iast,
+      desc: v.desc + (v.name === 'Bharata' ? ' This is the only varṣa where karma applies — the land where actions bear fruit and where humans striving for liberation are born.' : ''),
+      rows: [
+        ['Position', v.pos === 'C' ? 'center of Jambūdvīpa' : `${v.pos.charAt(0)}${v.pos.length > 1 ? ' (tier ' + v.pos.charAt(1) + ')' : ''}`],
+        ['Length',   v.pos === 'C' ? `${fmtYoj(COS.ilavritaSide)} square` : fmtYoj(COS.varshaLength) + ' (N–S)'],
+      ],
+      source: 'SB 5.16.6–9',
+    });
+  }
+}
+
+// --- 7 dvīpas with their oceans
+function buildDvipas() {
+  // Jambūdvīpa is the inner disk
+  const jambuOuterR = rV(50_000);
+  const jambuGeo = new THREE.RingGeometry(0.001, jambuOuterR, 96, 1);
+  const jambuMat = new THREE.MeshStandardMaterial({
+    color: 0x6e521f, roughness: 0.95, metalness: 0.05,
+    side: THREE.DoubleSide,
+  });
+  const jambuDisk = new THREE.Mesh(jambuGeo, jambuMat);
+  jambuDisk.rotation.x = -Math.PI / 2;
+  jambuDisk.position.y = 0.003;
+  worldAdd(jambuDisk);
+  registerFeature(jambuDisk, {
+    name: 'Jambūdvīpa',
+    iast: 'the Rose-Apple Continent',
+    desc: 'The innermost of the seven concentric island-continents. 100,000 yojanas wide. At its center stands Mt. Sumeru. Divided into nine varṣas by eight boundary mountains.',
+    rows: [
+      ['Width (diameter)', fmtYoj(COS.jambudvipa.width)],
+      ['Radius',           fmtYoj(COS.jambudvipa.width / 2)],
+      ['Number of varṣas', '9'],
+    ],
+    source: 'SB 5.16; Viśvanātha on 5.16.5',
+  });
+
+  // Concentric ring islands + oceans
+  let cumYoj = 50_000;  // start at Jambū's outer edge
+  for (let i = 1; i < COS.dvipas.length; i++) {
+    const d = COS.dvipas[i];
+    const oceanInnerYoj = cumYoj;
+    const oceanOuterYoj = oceanInnerYoj + d.width;
+    const dvipaInnerYoj = oceanOuterYoj;
+    const dvipaOuterYoj = dvipaInnerYoj + d.width;
+
+    // Ocean (inside this dvipa)
+    const oceanGeo = new THREE.RingGeometry(rV(oceanInnerYoj), rV(oceanOuterYoj), 128, 1);
+    const oceanMat = new THREE.MeshStandardMaterial({
+      color: d.ocean.color, roughness: 0.4, metalness: 0.2,
+      transparent: true, opacity: 0.75,
+      side: THREE.DoubleSide,
+      emissive: d.ocean.color, emissiveIntensity: 0.05,
+    });
+    const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+    ocean.rotation.x = -Math.PI / 2;
+    ocean.position.y = 0.005 + i * 0.0001;  // slight offset to avoid z-fighting
+    layerGroups.oceans.add(ocean);
+    registerFeature(ocean, {
+      name: d.ocean.iast,
+      iast: `Ocean of ${d.ocean.subst}`,
+      desc: `The ocean surrounding ${COS.dvipas[i-1].iast}, made of ${d.ocean.subst}. Each of the seven oceans of Bhū-maṇḍala is composed of a different liquid; together they trace the doubling rule of the dvīpas they surround.`,
+      rows: [
+        ['Substance',  d.ocean.subst],
+        ['Width',      fmtYoj(d.width)],
+        ['Inner edge', fmtYoj(oceanInnerYoj) + ' from Meru'],
+        ['Outer edge', fmtYoj(oceanOuterYoj) + ' from Meru'],
+      ],
+      source: 'SB 5.20.2–29',
+    });
+
+    // Dvipa (outside the ocean)
+    const dvipaGeo = new THREE.RingGeometry(rV(dvipaInnerYoj), rV(dvipaOuterYoj), 128, 1);
+    const dvipaMat = new THREE.MeshStandardMaterial({
+      color: d.color, roughness: 0.9, metalness: 0.05,
+      side: THREE.DoubleSide,
+    });
+    const dvipa = new THREE.Mesh(dvipaGeo, dvipaMat);
+    dvipa.rotation.x = -Math.PI / 2;
+    dvipa.position.y = 0.006 + i * 0.0001;
+    worldAdd(dvipa);
+    registerFeature(dvipa, {
+      name: d.iast,
+      iast: `dvīpa ${i + 1} of 7`,
+      desc: `The ${['second','third','fourth','fifth','sixth','seventh'][i-1]} of the seven concentric island-continents. Width ${d.width.toLocaleString()} yojanas — exactly double the width of the previous dvīpa, per the doubling rule.`,
+      rows: [
+        ['Width',         fmtYoj(d.width)],
+        ['Inner radius',  fmtYoj(dvipaInnerYoj)],
+        ['Outer radius',  fmtYoj(dvipaOuterYoj)],
+        ['Surrounded by', d.ocean.iast + ' (' + d.ocean.subst + ')'],
+      ],
+      source: `SB 5.20.${[2,7,13,18,24,29][i-1]}`,
+    });
+
+    cumYoj = dvipaOuterYoj;
+  }
+
+  // Mānasottara mountain (inside Pushkaradvipa)
+  const manaR = COS.manasottara.radiusFromMeru;
+  const manaInner = rV(manaR - COS.manasottara.width / 2);
+  const manaOuter = rV(manaR + COS.manasottara.width / 2);
+  // Real height: 10,000 yoj. In hybrid that's tiny — bump to 0.6u for visibility.
+  const manaH = (scaleMode === 'true') ? yV(COS.manasottara.height) : 0.6;
+  const manaGeo = new THREE.CylinderGeometry(manaOuter, manaOuter, manaH, 96, 1, true);
+  const manaMat = new THREE.MeshStandardMaterial({
+    color: 0xd1c08a, roughness: 0.6, metalness: 0.4,
+    side: THREE.DoubleSide,
+    emissive: 0x3a3010, emissiveIntensity: 0.2,
+  });
+  const mana = new THREE.Mesh(manaGeo, manaMat);
+  mana.position.y = manaH / 2;
+  worldAdd(mana);
+  registerFeature(mana, {
+    name: 'Mānasottara',
+    iast: 'Mānasottara-parvata',
+    desc: 'The great circular wall-mountain dividing Puṣkaradvīpa into inner and outer halves. The Sun\'s chariot circles along the top of Mānasottara — its 95.1 million yojana orbital path is the rim of this mountain. The four Lokapāla cities (Devadhānī of Indra, Saṃyamanī of Yama, Nimlocanī of Varuṇa, Vibhāvarī of Soma) sit on it at the four cardinal points.',
+    rows: [
+      ['Width × Height',  `${fmtYoj(COS.manasottara.width)} × ${fmtYoj(COS.manasottara.height)}`],
+      ['Radius from Meru',fmtYoj(COS.manasottara.radiusFromMeru)],
+      ['Sun orbits along','its top ridge'],
+    ],
+    source: 'SB 5.20.30, 5.21.7',
+  });
+  // Label
+  const manaLbl = makeLabel('MĀNASOTTARA / sun orbit');
+  manaLbl.position.set(manaOuter * 0.7, manaH * 1.2, manaOuter * 0.7);
+  layerGroups.labels.add(manaLbl);
+
+  // Lokāloka mountain (the great wall at r=125M yoj)
+  const lokR = rV(COS.lokaloka.radiusFromMeru);
+  const lokH = (scaleMode === 'true') ? yV(COS.lokaloka.height) : 12;
+  const lokGeo = new THREE.CylinderGeometry(lokR, lokR, lokH, 128, 1, true);
+  const lokMat = new THREE.MeshStandardMaterial({
+    color: 0x2a1f10, roughness: 0.95, metalness: 0.1,
+    side: THREE.DoubleSide,
+  });
+  const lok = new THREE.Mesh(lokGeo, lokMat);
+  lok.position.y = lokH / 2;
+  worldAdd(lok);
+  registerFeature(lok, {
+    name: 'Lokāloka',
+    iast: 'Lokāloka-parvata',
+    desc: 'The great cylindrical wall-mountain that marks the edge of the inhabited universe (loka) and the beginning of the dark uninhabited region (a-loka). 125 million yojanas tall. Beyond it lies Aloka-varṣa, then the cosmic shell.',
+    rows: [
+      ['Radius from Meru', fmtYoj(COS.lokaloka.radiusFromMeru)],
+      ['Height',           fmtYoj(COS.lokaloka.height)],
+      ['Function',         'separates loka from aloka'],
+    ],
+    source: 'SB 5.20.34–38',
+  });
+  const lokLbl = makeLabel('LOKĀLOKA');
+  lokLbl.position.set(lokR * 0.75, lokH * 1.05, lokR * 0.75);
+  layerGroups.labels.add(lokLbl);
+}
+
+// --- Sun chariot — rotating mechanical body around Meru
+function buildSunChariot() {
+  sunRig = new THREE.Group();
+  worldAdd(sunRig);
+
+  const orbitVisR = rV(COS.sunChariot.orbitalRadius);
+  const sunY = yV(COS.bhuMandala.sunOffsetAbove);
+
+  // In TRUE-scale mode, the sun chariot proper is microscopic relative to its
+  // 157.5-unit orbit radius. Scale the visible bodies up so they're at least
+  // perceptible without distorting their positions.
+  const cosmetic = (scaleMode === 'true') ? 30 : 1;
+
+  // Main horizontal axle: from Meru center to Mānasottara
+  const axleGeo = new THREE.CylinderGeometry(0.04 * cosmetic, 0.04 * cosmetic, orbitVisR, 12);
+  const axleMat = new THREE.MeshStandardMaterial({ color: 0xfff5cc, roughness: 0.4, metalness: 0.9, emissive: 0x553300, emissiveIntensity: 0.4 });
+  const axle = new THREE.Mesh(axleGeo, axleMat);
+  axle.rotation.z = Math.PI / 2;
+  axle.position.set(orbitVisR / 2, sunY, 0);
+  sunRig.add(axle);
+
+  // The chariot itself (a glowing sphere as the Sun)
+  const sunGeo = new THREE.SphereGeometry(0.6 * cosmetic, 32, 24);
+  const sunMat = new THREE.MeshStandardMaterial({
+    color: 0xffd060, emissive: 0xff9020, emissiveIntensity: 2.5,
+    roughness: 0.2, metalness: 0.0,
+  });
+  const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+  sunMesh.position.set(orbitVisR, sunY, 0);
+  sunRig.add(sunMesh);
+
+  // Fresh point light at the chariot position
+  sunLight = new THREE.PointLight(0xffd070, 2.2, 0, 1.6);
+  sunLight.position.set(orbitVisR, sunY, 0);
+  sunRig.add(sunLight);
+
+  // Vertical axle from sun → Dhruvaloka
+  const dhruvaY = yV(3_900_000);
+  const vAxleGeo = new THREE.CylinderGeometry(0.025 * cosmetic, 0.025 * cosmetic, dhruvaY - sunY, 8);
+  const vAxleMat = new THREE.MeshStandardMaterial({ color: 0xc0a060, roughness: 0.5, metalness: 0.7, emissive: 0x332200, emissiveIntensity: 0.5, transparent: true, opacity: 0.85 });
+  const vAxle = new THREE.Mesh(vAxleGeo, vAxleMat);
+  vAxle.position.set(orbitVisR, sunY + (dhruvaY - sunY) / 2, 0);
+  sunRig.add(vAxle);
+
+  // 7 horses fan in front
+  for (let i = 0; i < 7; i++) {
+    const ang = (i - 3) * 0.18;
+    const horse = new THREE.Mesh(
+      new THREE.BoxGeometry(0.4 * cosmetic, 0.15 * cosmetic, 0.15 * cosmetic),
+      new THREE.MeshStandardMaterial({ color: 0xc8b078, roughness: 0.7 })
+    );
+    horse.position.set(orbitVisR + 0.6 * cosmetic + Math.cos(ang) * 0.4 * cosmetic, sunY, Math.sin(ang) * 0.4 * cosmetic);
+    sunRig.add(horse);
+  }
+
+  registerFeature(sunMesh, {
+    name: 'Sūrya — the Sun',
+    iast: 'Sūrya-deva\'s chariot',
+    desc: 'The Sun rides a chariot drawn by seven horses, with Aruṇa as charioteer. The chariot pivots on a single horizontal axle 15.75 million yojanas long, with one wheel rolling along the rim of Mānasottara. A vertical axle connects the chariot to Dhruvaloka above. One full revolution = one cosmic day.',
+    rows: [
+      ['Position',          fmtYoj(COS.bhuMandala.sunOffsetAbove) + ' above the disk'],
+      ['Diameter',          fmtYoj(10_000)],
+      ['Main axle',         fmtYoj(COS.sunChariot.mainAxle)],
+      ['Vertical axle',     fmtYoj(COS.sunChariot.verticalAxle)],
+      ['Orbital radius',    fmtYoj(COS.sunChariot.orbitalRadius)],
+      ['Orbital circ.',     fmtYoj(COS.sunChariot.orbitalCirc)],
+      ['Horses',            '7 (drawn by Aruṇa)'],
+    ],
+    source: 'SB 5.21.7, 5.21.13–15; Vīrarāghava, Śrīdhara',
+  });
+}
+
+// --- Vertical celestial bodies above Meru
+function buildVerticalStack() {
+  const stackGroup = new THREE.Group();
+  layerGroups.vstack.add(stackGroup);
+
+  for (const body of COS.vertical) {
+    if (body.name === 'Sun') continue;  // sun handled by sunRig
+    const visY = yV(body.y);
+    // In hybrid mode the radial-mapped bodies stay small; pump them up so they're
+    // perceptible. In true mode the bodies are real-radius little dots — pump
+    // them up as a cosmetic visibility allowance.
+    const visD = (scaleMode === 'true')
+      ? Math.max(8, body.diameter * TRUE_SCALE * 200)
+      : Math.max(0.15, rV(body.diameter) * 4);
+    const geo = new THREE.SphereGeometry(visD / 2, 24, 16);
+    const mat = new THREE.MeshStandardMaterial({
+      color: body.color, roughness: 0.5, metalness: 0.1,
+      emissive: body.color, emissiveIntensity: 0.4,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(0, visY, 0);
+    stackGroup.add(m);
+    registerFeature(m, {
+      name: body.iast,
+      iast: body.name === body.iast ? '' : body.name,
+      desc: bodyDesc(body),
+      rows: [
+        ['Height above disk', fmtYoj(body.y)],
+        ['Diameter',          fmtYoj(body.diameter)],
+      ],
+      source: body.source,
+    });
+
+    // Label
+    if (['Moon','Stars','Saturn','Saptarshi','Dhruvaloka','Maharloka','Janaloka','Tapoloka','Satyaloka'].includes(body.name)) {
+      const lbl = makeLabel(body.iast);
+      lbl.position.set(0, visY, 0);
+      layerGroups.labels.add(lbl);
+    }
+  }
+}
+function bodyDesc(b) {
+  const map = {
+    'Moon': 'The Moon is twice the diameter of the Sun and is reached only by the most pious. Soma, lord of plants and elixir, presides.',
+    'Stars': 'The 28 nakṣatras and the fixed stars are pinned to the rotating Śiśumāra-cakra wheel coiled around Dhruvaloka.',
+    'Venus': 'Śukra, brilliant white, considered most auspicious among the planets.',
+    'Mercury': 'Budha, son of the Moon.',
+    'Mars': 'Maṅgala (Aṅgāraka), the red one — generally considered inauspicious.',
+    'Jupiter': 'Bṛhaspati, guru of the demigods — generally considered the most auspicious of the planets.',
+    'Saturn': 'Śani, slow-moving — generally considered inauspicious.',
+    'Saptarshi': 'The Seven Sages (Marīci, Vasiṣṭha, Aṅgirā, Atri, Pulastya, Pulaha, Kratu) — visible as the Big Dipper.',
+    'Dhruvaloka': 'The fixed pole-star, dwelling of Dhruva Mahārāja. The pivot around which all the heavens revolve.',
+    'Maharloka': 'Realm of Bhṛgu and the great sages who survive the partial dissolution.',
+    'Janaloka': 'Realm of the four Kumāras and the highest demigods.',
+    'Tapoloka': 'Realm of intense austerity. Vairāja and other powerful entities live here.',
+    'Satyaloka': 'Brahmaloka — the abode of Lord Brahmā and the highest plane within the universe.',
+  };
+  return map[b.name] || '';
+}
+
+// --- Lower lokas (bila-svarga) and Lord Ananta
+function buildLowerLokas() {
+  // 7 cavities directly beneath Meru. In hybrid mode we exaggerate width so
+  // they're visible; in true-scale mode we use the real 10k yoj width.
+  const cavityW = (scaleMode === 'true') ? rV(10_000) : 1.2;
+  for (const lk of COS.lower) {
+    const visTop = yV(lk.yTop);
+    const visBot = yV(lk.yBot);
+    const h = visTop - visBot;
+    const geo = new THREE.BoxGeometry(cavityW, h, cavityW);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x4a2030, roughness: 0.9,
+      emissive: 0x300515, emissiveIntensity: 0.4,
+      transparent: true, opacity: 0.85,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(0, (visTop + visBot) / 2, 0);
+    layerGroups.lower.add(m);
+    registerFeature(m, {
+      name: lk.iast,
+      iast: 'subterranean realm',
+      desc: 'One of the seven bila-svarga ("subterranean heavens") — cavities beneath Mt. Sumeru, each 10,000 yojanas wide. Per Viśvanātha, these are localized cavities, NOT planet-wide layers. They are inhabited by Daityas, Dānavas, and Nāgas in great splendor.',
+      rows: [
+        ['Y range', fmtYoj(Math.abs(lk.yTop)) + ' to ' + fmtYoj(Math.abs(lk.yBot)) + ' below'],
+        ['Cavity size', fmtYoj(10_000) + ' wide'],
+      ],
+      source: 'SB 5.24.7; Viśvanātha on 5.24.7',
+    });
+  }
+
+  // Garbhodaka ocean — translucent volume beneath the lower lokas
+  const garbhaY = yV(-150_000);
+  const garbhaR = rV(125_000_000) * 0.4;
+  const garbhaGeo = new THREE.SphereGeometry(garbhaR, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+  const garbhaMat = new THREE.MeshStandardMaterial({
+    color: 0x1a2e5a, roughness: 0.3, metalness: 0.2,
+    transparent: true, opacity: 0.18,
+    emissive: 0x0a1530, emissiveIntensity: 0.4,
+    side: THREE.DoubleSide,
+  });
+  const garbha = new THREE.Mesh(garbhaGeo, garbhaMat);
+  garbha.position.y = -3;
+  layerGroups.lower.add(garbha);
+  registerFeature(garbha, {
+    name: 'Garbhodaka',
+    iast: 'the Womb Ocean',
+    desc: 'The cosmic ocean filling the lower half of the universe egg, in which Lord Ananta-Śeṣa rests. From its depths grew the lotus on which Brahmā was born.',
+    rows: [],
+    source: 'SB 3, 5',
+  });
+
+  // Lord Ananta marker
+  const anaY = yV(COS.ananta.y);
+  const anaGeo = new THREE.TorusKnotGeometry(2.5, 0.6, 100, 16, 3, 5);
+  const anaMat = new THREE.MeshStandardMaterial({
+    color: 0xe8d090, roughness: 0.4, metalness: 0.5,
+    emissive: 0x6a4010, emissiveIntensity: 0.7,
+  });
+  const ana = new THREE.Mesh(anaGeo, anaMat);
+  ana.position.y = anaY;
+  layerGroups.lower.add(ana);
+  registerFeature(ana, {
+    name: 'Lord Ananta-Śeṣa',
+    iast: 'Ananta — the Endless',
+    desc: 'The thousand-headed serpent on whose hood the entire universe rests like a mustard seed. He is positioned 30,000 yojanas below Pātāla, the lowest of the bila-svarga lokas. The text\'s implication is that Ananta is astronomically larger than the entire Brahmāṇḍa — His true dimensions cannot be modeled to scale.',
+    rows: [
+      ['Position',  fmtYoj(Math.abs(COS.ananta.y)) + ' below the disk'],
+      ['Below Pātāla', fmtYoj(30_000)],
+      ['Heads',     '1,000+ (each bears a universe)'],
+    ],
+    source: 'SB 5.25.1',
+  });
+  const anaLbl = makeLabel('ANANTA-ŚEṢA', 'major');
+  anaLbl.position.set(0, anaY - 1, 0);
+  layerGroups.labels.add(anaLbl);
+}
+
+// =============================================================================
+// MODERN COSMOLOGY BUILDERS
+//
+// Built in the SAME coordinate system as the Vedic scene (uses rV() / yV()),
+// so the scale toggle (Hybrid / True 1:1) applies to both views identically.
+//
+// IMPORTANT — geocentric framing:
+//   The Vedic origin is Mt. Sumeru / center of Bhū-maṇḍala — i.e. "where the
+//   observer stands". For a fair side-by-side comparison, the modern view also
+//   places EARTH at the world origin. The Sun and the rest of the solar system
+//   are then offset by 1 AU in +X. Galactic markers are measured from Earth.
+//
+// Visual sizing:
+//   `modernSunVisRadius()` is a small linear cosmetic — the Sun is intrinsically
+//   54k yoj (already 0.54 visual units in true-scale), so it doesn't need a
+//   large boost. Earlier code applied a ×200 cosmetic to the Sun, which made it
+//   108 visual units (~4% of the universe radius) — visually wrong.
+//
+//   `modernBodyVisRadius()` is a √-based cosmetic for planets/moon. It boosts
+//   tiny bodies (Earth radius 0.005 units) to ~0.1 units while leaving big
+//   bodies relatively honest. Order is preserved (Sun > Jupiter > Earth >
+//   Mercury) but the dynamic range is compressed so everything is visible
+//   without the largest objects dominating.
+// =============================================================================
+let modernFeatures = [];
+let planetsRig = null;
+let solarGroup = null;
+
+function modernAdd(obj) { modernRoot.add(obj); }
+function registerModernFeature(mesh, info) {
+  mesh.userData = info;
+  modernFeatures.push(mesh);
+}
+
+function clearModern() {
+  modernRoot.traverse((obj) => {
+    if (obj.isMesh || obj.isLineSegments || obj.isPoints) {
+      obj.geometry?.dispose();
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) m?.dispose?.();
+    }
+    if (obj.isCSS2DObject) {
+      obj.element?.parentNode?.removeChild(obj.element);
+    }
+  });
+  while (modernRoot.children.length > 0) modernRoot.remove(modernRoot.children[0]);
+  modernFeatures = [];
+  planetsRig = null;
+  solarGroup = null;
+}
+
+// Sun position in the geocentric modern view: 1 AU from Earth/origin in +X.
+function getModernSunPos() {
+  return new THREE.Vector3(rV(AU_YOJ), 0, 0);
+}
+
+// Visual radius for the Sun. Small linear cosmetic — the Sun is intrinsically
+// large enough that no aggressive boost is needed.
+function modernSunVisRadius() {
+  if (scaleMode === 'true') {
+    // True: rV(54k) = 0.54. ×1.3 = 0.7 (just under Mt. Sumeru's 1u tall).
+    return Math.max(0.4, rV(MOD.sun.radius) * 1.3);
+  }
+  // Hybrid: rV(54k) ≈ 5.48 in log region. ×0.8 keeps the Sun comfortably
+  // smaller than the Vedic shell (95u) and Sumeru (~9u).
+  return Math.max(0.6, rV(MOD.sun.radius) * 0.8);
+}
+
+// Visual radius for non-Sun bodies (planets, moon). Sub-linear so small bodies
+// get a relative boost while large ones stay honest.
+function modernBodyVisRadius(radiusYoj) {
+  return Math.max(0.08, Math.sqrt(rV(radiusYoj) * 1.8));
+}
+
+function buildModernEarth() {
+  const earthData = MOD.planets.find(p => p.name === 'Earth');
+  const earthRadiusYoj = earthData.radiusKm / KM_PER_YOJ;
+  const earthVis = modernBodyVisRadius(earthRadiusYoj);
+
+  const geo = new THREE.SphereGeometry(earthVis, 32, 24);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x4a8be0, roughness: 0.55, metalness: 0.05,
+    emissive: 0x102040, emissiveIntensity: 0.5,
+  });
+  const earth = new THREE.Mesh(geo, mat);
+  modernAdd(earth);
+
+  registerModernFeature(earth, {
+    name: 'Earth',
+    iast: 'Pṛthvī — modern planet',
+    desc: 'The home planet — third from the Sun, ~6,371 km radius. In Vedic cosmology, the entire flat Bhū-maṇḍala disc is "Earth" (Bhū-loka); what we now call the planet Earth corresponds to Bhārata-varṣa, a single region within Jambūdvīpa, the central island. Both views place "you-are-here" at the origin so they can be compared head-to-head.',
+    rows: [
+      ['Radius',          '6,371 km = ' + fmtYoj(earthRadiusYoj)],
+      ['Mass',            '5.97 × 10²⁴ kg'],
+      ['Distance to Sun', '1 AU = ' + fmtYoj(AU_YOJ)],
+    ],
+    source: 'NASA Earth fact sheet',
+  });
+  const lbl = makeLabel('⊕ Earth (you are here)', 'major');
+  lbl.position.set(0, earthVis * 1.6, 0);
+  modernAdd(lbl);
+
+  // Moon — orbits Earth. Place geocentric: Moon offset from Earth in +X
+  // (toward the Sun, since the Sun is also +X from Earth).
+  const moonOrbitYoj = MOD.moon.orbitKm / KM_PER_YOJ;        // 29,856 yoj
+  const moonRadiusYoj = MOD.moon.radiusKm / KM_PER_YOJ;      // 135 yoj
+  const moonOrbitVis = Math.max(earthVis * 1.6, rV(moonOrbitYoj));
+  const moonVis = modernBodyVisRadius(moonRadiusYoj);
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(moonVis, 16, 12),
+    new THREE.MeshStandardMaterial({ color: 0xc8c4b8, roughness: 0.85, emissive: 0x222222 })
+  );
+  moon.position.set(moonOrbitVis, 0, 0);
+  modernAdd(moon);
+  registerModernFeature(moon, {
+    name: 'Moon',
+    iast: 'Luna (modern)',
+    desc: 'Earth\'s natural satellite. Average geocentric distance 384,400 km, radius 1,737 km. In Vedic cosmology Candra is described as twice the Sun\'s diameter (20,000 yoj) and located 200,000 yojanas above Bhū-maṇḍala — much larger and farther than the modern Moon.',
+    rows: [
+      ['Geocentric distance', '384,400 km = ' + fmtYoj(moonOrbitYoj)],
+      ['Radius',              '1,737 km = ' + fmtYoj(moonRadiusYoj)],
+    ],
+    source: 'NASA Moon fact sheet',
+  });
+  const moonLbl = makeLabel('Moon');
+  moonLbl.position.set(moonOrbitVis, moonVis * 1.6, 0);
+  modernAdd(moonLbl);
+}
+
+function buildModernSun(parent) {
+  const sunVis = modernSunVisRadius();
+  const geo = new THREE.SphereGeometry(sunVis, 32, 24);
+  const mat = new THREE.MeshStandardMaterial({
+    color: MOD.sun.color, emissive: MOD.sun.emissive, emissiveIntensity: 2.4,
+    roughness: 0.2, metalness: 0.0,
+  });
+  const sun = new THREE.Mesh(geo, mat);
+  parent.add(sun);  // local origin of parent = sun's world position
+
+  // Point light at the Sun
+  const sunPL = new THREE.PointLight(0xffd070, 2.4, 0, 1.4);
+  parent.add(sunPL);
+
+  registerModernFeature(sun, {
+    name: 'Sun',
+    iast: 'Sol — modern astronomy',
+    desc: 'The Sun is a G2V main-sequence star, ~109× Earth\'s diameter and ~333,000× Earth\'s mass. It sits 1 AU = ~11.6 million yojanas from Earth. The Vedic Sun chariot orbits Mt. Sumeru at 15.75 million yojanas (~1.35 AU — strikingly close to the modern figure!), but the chariot itself is described as only ~10,000 yoj wide, making it smaller than the actual Sun.',
+    rows: [
+      ['Radius',          '696,340 km = ' + fmtYoj(MOD.sun.radius)],
+      ['Surface temp',    '5,778 K'],
+      ['Distance to Earth', '1 AU = ' + fmtYoj(AU_YOJ)],
+    ],
+    source: 'NASA Sun fact sheet',
+  });
+  const lbl = makeLabel('☉ Sun', 'major');
+  lbl.position.set(0, sunVis * 1.6, 0);
+  parent.add(lbl);
+}
+
+function buildModernOrbits(parent) {
+  // Concentric thin rings around the Sun for the 8 planets + Pluto.
+  const orbits = [...MOD.planets.map(p => ({ r: p.orbitAU, name: p.name })),
+                  { r: MOD.pluto.orbitAU, name: 'Pluto' }];
+  for (const o of orbits) {
+    const orbitVis = rV(o.r * AU_YOJ);
+    const segments = 256;
+    const pts = [];
+    for (let i = 0; i <= segments; i++) {
+      const a = (i / segments) * Math.PI * 2;
+      pts.push(new THREE.Vector3(orbitVis * Math.cos(a), 0, orbitVis * Math.sin(a)));
+    }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({
+      color: 0x88aacc, transparent: true, opacity: 0.32,
+    });
+    parent.add(new THREE.LineLoop(geo, mat));
+  }
+}
+
+function buildModernPlanets(parent) {
+  planetsRig = new THREE.Group();
+  parent.add(planetsRig);
+
+  // Earth is rendered separately (at world origin); skip it here.
+  const planets = MOD.planets.filter(p => p.name !== 'Earth');
+  for (let i = 0; i < planets.length; i++) {
+    const p = planets[i];
+    const orbitYoj = p.orbitAU * AU_YOJ;
+    const orbitVis = rV(orbitYoj);
+    const radiusYoj = p.radiusKm / KM_PER_YOJ;
+    const planetVis = modernBodyVisRadius(radiusYoj);
+
+    // Distribute angles around the Sun so they're visually distinct (not all
+    // collinear with the Earth axis).
+    const angle = (i / planets.length) * Math.PI * 2 + 0.7;
+    const geo = new THREE.SphereGeometry(planetVis, 24, 16);
+    const mat = new THREE.MeshStandardMaterial({
+      color: p.color, roughness: 0.6, metalness: 0.05,
+      emissive: p.color, emissiveIntensity: 0.3,
+    });
+    const planet = new THREE.Mesh(geo, mat);
+    planet.position.set(orbitVis * Math.cos(angle), 0, orbitVis * Math.sin(angle));
+    planetsRig.add(planet);
+
+    registerModernFeature(planet, {
+      name: p.name,
+      iast: 'Modern planet',
+      desc: `${p.name} orbits the Sun at ${p.orbitAU} AU. True radius ${p.radiusKm.toLocaleString()} km. In the Vedic model the planets are stacked vertically above the Sun chariot at heights of 200,000 to 1.5 million yojanas.`,
+      rows: [
+        ['Orbital radius (from Sun)', p.orbitAU.toFixed(3) + ' AU = ' + fmtYoj(orbitYoj)],
+        ['Body radius',               p.radiusKm.toLocaleString() + ' km = ' + fmtYoj(radiusYoj)],
+      ],
+      source: 'NASA fact sheets',
+    });
+    const lbl = makeLabel(p.name);
+    lbl.position.copy(planet.position);
+    lbl.position.y += planetVis * 1.8;
+    planetsRig.add(lbl);
+  }
+}
+
+function buildAsteroidBelt(parent) {
+  const innerVis = rV(MOD.asteroidBelt.innerAU * AU_YOJ);
+  const outerVis = rV(MOD.asteroidBelt.outerAU * AU_YOJ);
+  const count = 600;
+  const pts = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = innerVis + Math.random() * (outerVis - innerVis);
+    pts[i*3]     = r * Math.cos(a);
+    pts[i*3 + 1] = (Math.random() - 0.5) * (outerVis - innerVis) * 0.06;
+    pts[i*3 + 2] = r * Math.sin(a);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+  const mat = new THREE.PointsMaterial({
+    color: 0xb8a890, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0.65,
+  });
+  const belt = new THREE.Points(geo, mat);
+  parent.add(belt);
+  registerModernFeature(belt, {
+    name: 'Asteroid Belt',
+    iast: 'Main belt',
+    desc: 'The main asteroid belt lies between the orbits of Mars and Jupiter, ~2.2 to 3.2 AU from the Sun. Contains ~1.9 million bodies > 1 km. Total mass is only ~4% that of the Moon.',
+    rows: [
+      ['Inner edge', '2.2 AU = ' + fmtYoj(MOD.asteroidBelt.innerAU * AU_YOJ)],
+      ['Outer edge', '3.2 AU = ' + fmtYoj(MOD.asteroidBelt.outerAU * AU_YOJ)],
+    ],
+    source: 'NASA / IAU',
+  });
+}
+
+function buildHeliopause(parent) {
+  const r = rV(MOD.heliopause.distAU * AU_YOJ);
+  const geo = new THREE.SphereGeometry(r, 32, 16);
+  const mat = new THREE.LineBasicMaterial({ color: 0x6080d0, transparent: true, opacity: 0.18 });
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(geo), mat);
+  parent.add(wire);
+  geo.dispose();
+
+  const lbl = makeLabel('Heliopause (~120 AU)');
+  lbl.position.set(r * 0.7, 0, r * 0.7);
+  parent.add(lbl);
+}
+
+function buildOortCloud(parent) {
+  const r = rV(MOD.oortCloud.outerAU * AU_YOJ);
+  const geo = new THREE.SphereGeometry(r, 24, 16);
+  const mat = new THREE.LineBasicMaterial({ color: 0x4060a0, transparent: true, opacity: 0.10 });
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(geo), mat);
+  parent.add(wire);
+  geo.dispose();
+  const lbl = makeLabel('Oort cloud (~100,000 AU)');
+  lbl.position.set(r * 0.7, 0, r * 0.7);
+  parent.add(lbl);
+}
+
+function buildGalacticMarkers() {
+  // Distances measured from Earth (origin) since galactic distances dwarf
+  // the Sun-Earth offset (1 AU is ~10⁻⁵ of even Proxima Centauri).
+
+  // Proxima Centauri
+  const proxR = rV(MOD.proxima.distLY * LY_YOJ);
+  const prox = new THREE.Mesh(
+    new THREE.SphereGeometry(Math.max(0.4, proxR * 0.005), 12, 8),
+    new THREE.MeshBasicMaterial({ color: 0xfff4d0 })
+  );
+  prox.position.set(proxR * 0.72, 0, proxR * 0.7);
+  modernAdd(prox);
+  registerModernFeature(prox, {
+    name: 'Proxima Centauri',
+    iast: 'Nearest known star',
+    desc: 'The closest star to the Sun, a red dwarf in the Alpha Centauri triple system. Distance: 4.246 light-years (~3 × 10⁹ yojanas). Hosts at least one Earth-mass planet, Proxima b.',
+    rows: [
+      ['Distance', '4.246 ly = ' + fmtYoj(MOD.proxima.distLY * LY_YOJ)],
+      ['Type',     'M5.5 Ve red dwarf'],
+    ],
+    source: 'Gaia DR3',
+  });
+  const proxLbl = makeLabel('Proxima Centauri (4.2 ly)');
+  proxLbl.position.copy(prox.position);
+  proxLbl.position.y += 1;
+  modernAdd(proxLbl);
+
+  // Milky Way disc — flat ring
+  const mwR = rV(MOD.milkyWay.radiusLY * LY_YOJ);
+  const mwSeg = 256;
+  const mwPts = [];
+  for (let i = 0; i <= mwSeg; i++) {
+    const a = (i / mwSeg) * Math.PI * 2;
+    mwPts.push(new THREE.Vector3(mwR * Math.cos(a), 0, mwR * Math.sin(a)));
+  }
+  const mwGeo = new THREE.BufferGeometry().setFromPoints(mwPts);
+  const mwMat = new THREE.LineBasicMaterial({ color: 0xb0a0e0, transparent: true, opacity: 0.35 });
+  const mw = new THREE.LineLoop(mwGeo, mwMat);
+  modernAdd(mw);
+  const mwLbl = makeLabel('Milky Way disc edge (~50,000 ly radius)', 'major');
+  mwLbl.position.set(mwR, 0, 0);
+  modernAdd(mwLbl);
+
+  // Andromeda
+  const andR = rV(MOD.andromeda.distLY * LY_YOJ);
+  const and = new THREE.Mesh(
+    new THREE.SphereGeometry(Math.max(0.6, andR * 0.01), 12, 8),
+    new THREE.MeshBasicMaterial({ color: 0xb8c8ff })
+  );
+  and.position.set(andR * 0.72, 0, andR * 0.7);
+  modernAdd(and);
+  const andLbl = makeLabel('Andromeda (M31, 2.54 Mly)');
+  andLbl.position.copy(and.position);
+  andLbl.position.y += andR * 0.02;
+  modernAdd(andLbl);
+
+  // Observable universe wireframe sphere
+  const obsR = rV(MOD.observable.radiusLY * LY_YOJ);
+  const obsGeo = new THREE.SphereGeometry(obsR, 16, 12);
+  const obsMat = new THREE.LineBasicMaterial({ color: 0x6a4ad9, transparent: true, opacity: 0.12 });
+  const obs = new THREE.LineSegments(new THREE.WireframeGeometry(obsGeo), obsMat);
+  modernAdd(obs);
+  obsGeo.dispose();
+  const obsLbl = makeLabel('Observable Universe (R ≈ 46.5 Gly)', 'major');
+  obsLbl.position.set(obsR, 0, 0);
+  modernAdd(obsLbl);
+}
+
+function buildModern() {
+  // Earth at world origin (matches Vedic Mt. Sumeru / Bhū-maṇḍala center)
+  buildModernEarth();
+
+  // Solar system anchored at the Sun, 1 AU from Earth in +X.
+  solarGroup = new THREE.Group();
+  solarGroup.position.copy(getModernSunPos());
+  modernAdd(solarGroup);
+  buildModernSun(solarGroup);
+  buildModernOrbits(solarGroup);
+  buildModernPlanets(solarGroup);
+  buildAsteroidBelt(solarGroup);
+  buildHeliopause(solarGroup);
+  buildOortCloud(solarGroup);
+
+  // Galactic markers from Earth (origin) — distances dwarf the 1 AU Sun offset.
+  buildGalacticMarkers();
+}
+
+function applyVerticalSolar() {
+  modernRoot.rotation.z = verticalSolar ? Math.PI / 2 : 0;
+}
+
+function rebuildModern() {
+  clearModern();
+  buildModern();
+  applyVerticalSolar();
+}
+
+// =============================================================================
+// BUILD / REBUILD
+// =============================================================================
+function rebuildAll() {
+  clearWorld();
+  initLayerGroups();
+  buildBrahmanda();
+  buildBhuMandala();
+  buildDvipas();
+  buildMeru();
+  buildButtresses();
+  buildBrahmapuri();
+  buildLokapalaCities();
+  buildVarshas();
+  buildSunChariot();
+  buildVerticalStack();
+  buildLowerLokas();
+}
+rebuildAll();
+
+// =============================================================================
+// INFO PANEL
+// =============================================================================
+function showInfo(info) {
+  const el = document.getElementById('info');
+  let html = `<div class="name">${info.name}</div>`;
+  if (info.iast) html += `<div class="iast">${info.iast}</div>`;
+  if (info.desc) html += `<div class="desc">${info.desc}</div>`;
+  if (info.rows && info.rows.length > 0) {
+    html += '<table>';
+    for (const row of info.rows) {
+      html += `<tr><td>${row[0]}</td><td>${row[1]}${row[2] ? ' <small>(' + row[2] + ')</small>' : ''}</td></tr>`;
+    }
+    html += '</table>';
+  }
+  if (info.source) html += `<div class="source">Source: ${info.source}</div>`;
+  el.innerHTML = html;
+}
+
+// =============================================================================
+// RAYCASTING (click → select feature)
+// =============================================================================
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let lastClick = 0;
+window.addEventListener('pointerdown', (e) => { lastClick = Date.now(); });
+window.addEventListener('pointerup', (e) => {
+  // Only treat as a click if the user didn't drag
+  if (Date.now() - lastClick > 250) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  let targets, scenePicked;
+  if (compareMode) {
+    // Map the click into NDC inside whichever half-viewport it landed in.
+    const halfW = w / 2;
+    if (e.clientX < halfW) {
+      pointer.x = (e.clientX / halfW) * 2 - 1;
+      targets = features;
+      scenePicked = 'vedic';
+    } else {
+      pointer.x = ((e.clientX - halfW) / halfW) * 2 - 1;
+      targets = modernFeatures;
+      scenePicked = 'modern';
+    }
+  } else {
+    pointer.x = (e.clientX / w) * 2 - 1;
+    targets = features;
+    scenePicked = 'vedic';
+  }
+  pointer.y = -(e.clientY / h) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(targets, false);
+  if (hits.length > 0) {
+    showInfo(hits[0].object.userData);
+    flashToast(hits[0].object.userData.name);
+  }
+});
+
+function flashToast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = '◉ ' + text;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+// =============================================================================
+// CAMERA BOOKMARKS — one set per scale mode (positions are in visual units,
+// which mean different yojana counts depending on the mode)
+// =============================================================================
+const bookmarksHybrid = {
+  overview:    { pos: [110, 80, 110],  target: [0, 5, 0] },
+  meru:        { pos: [12, 12, 12],    target: [0, 5, 0] },
+  brahmapuri:  { pos: [3, 11.5, 3],    target: [0, 9, 0] },
+  jambu:       { pos: [10, 18, 10],    target: [0, 0, 0] },
+  dvipas:      { pos: [0, 80, 0.01],   target: [0, 0, 0] },
+  manasottara: { pos: [50, 25, 50],    target: [0, 5, 0] },
+  lokaloka:    { pos: [85, 30, 85],    target: [0, 5, 0] },
+  vertical:    { pos: [40, 18, 40],    target: [0, 14, 0] },
+  lower:       { pos: [10, -5, 10],    target: [0, -8, 0] },
+  // comparison-mode bookmarks (modern: Earth at origin, Sun at ~38 units from origin in hybrid)
+  earthSumeru: { pos: [3, 2.5, 3],     target: [0, 1, 0] },     // close to origin: see Sumeru + Earth
+  solar:       { pos: [70, 50, 70],    target: [25, 0, 0] },   // mid: Vedic disc + sun + planets
+  galaxy:      { pos: [180, 120, 180], target: [0, 0, 0] },     // far: galactic markers + Brahmāṇḍa
+};
+// In TRUE mode, 1 unit = 100,000 yoj. So:
+//   universe radius = 2,500 u    Mt. Sumeru = 1u tall
+//   Lokāloka radius = 1,250 u    Brahmapurī = 0.1u side
+//   Sun chariot orbit = 157.5 u  buttress = 0.1u
+const bookmarksTrue = {
+  overview:    { pos: [3500, 2400, 3500], target: [0, 0, 0] },
+  meru:        { pos: [2.5, 2.0, 2.5],    target: [0, 0.5, 0] },
+  brahmapuri:  { pos: [0.4, 1.1, 0.4],    target: [0, 0.85, 0] },
+  jambu:       { pos: [1.2, 1.8, 1.2],    target: [0, 0, 0] },
+  dvipas:      { pos: [0, 350, 0.01],     target: [0, 0, 0] },
+  manasottara: { pos: [220, 120, 220],    target: [0, 0, 0] },
+  lokaloka:    { pos: [1700, 700, 1700],  target: [0, 0, 0] },
+  vertical:    { pos: [60, 30, 60],       target: [0, 14, 0] },
+  lower:       { pos: [2.0, -0.5, 2.0],   target: [0, -1.0, 0] },
+  // comparison-mode bookmarks
+  // True scale: 1u = 100k yoj. Earth radius ≈ 0.005u (boosted to ~0.1u),
+  // Sumeru = 1u, Sun radius ≈ 0.7u, 1 AU = 116u, Mars orbit = 177u, Sun chariot orbit = 157.5u,
+  // Vedic universe radius = 2,500u, Pluto orbit = 4,592u (bigger than Brahmāṇḍa!).
+  earthSumeru: { pos: [3, 2, 3],          target: [0, 0.5, 0] },     // close: Sumeru + Earth
+  solar:       { pos: [240, 160, 240],    target: [60, 0, 0] },     // sun + chariot orbit + Mars
+  galaxy:      { pos: [6500, 4500, 6500], target: [1500, 0, 0] },   // Pluto/Bhū-maṇḍala scale
+};
+
+function flyTo(name) {
+  const bk = (scaleMode === 'true' ? bookmarksTrue : bookmarksHybrid)[name];
+  if (!bk) return;
+  const start = camera.position.clone();
+  const tStart = controls.target.clone();
+  const end = new THREE.Vector3(...bk.pos);
+  const tEnd = new THREE.Vector3(...bk.target);
+  const t0 = performance.now();
+  const dur = 1100;
+  function step() {
+    const t = Math.min(1, (performance.now() - t0) / dur);
+    const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;  // easeInOutQuad
+    camera.position.lerpVectors(start, end, e);
+    controls.target.lerpVectors(tStart, tEnd, e);
+    controls.update();
+    if (t < 1) requestAnimationFrame(step);
+  }
+  step();
+}
+
+document.querySelectorAll('[data-cam]').forEach(btn => {
+  btn.addEventListener('click', () => flyTo(btn.dataset.cam));
+});
+
+// =============================================================================
+// SCALE-MODE TOGGLE
+// =============================================================================
+function setScaleMode(mode) {
+  if (mode === scaleMode) return;
+  scaleMode = mode;
+  document.getElementById('scale-hybrid').classList.toggle('active', mode === 'hybrid');
+  document.getElementById('scale-true').classList.toggle('active', mode === 'true');
+  document.getElementById('scale-hint').innerHTML = (mode === 'hybrid')
+    ? 'Hybrid: log-compressed beyond Jambūdvīpa so all dvīpas + Lokāloka are visible — easier for understanding the structure.'
+    : '<b>True 1:1 — default.</b> Every feature at its real proportional size, 1 unit = 100,000 yojanas. Universe is 5,000 units across; Brahmapurī is 0.1 units. Scroll to zoom in hard.';
+  applyModeCameraLimits();
+  buildStarField();
+  rebuildAll();
+  if (compareMode) {
+    buildModernStarField();
+    rebuildModern();
+  }
+  // Snap camera to the new mode's overview
+  flyTo('overview');
+  flashToast('Scale mode: ' + (mode === 'true' ? 'TRUE 1:1' : 'HYBRID (log)'));
+}
+document.getElementById('scale-hybrid').addEventListener('click', () => setScaleMode('hybrid'));
+document.getElementById('scale-true').addEventListener('click', () => setScaleMode('true'));
+
+// =============================================================================
+// COMPARE-MODE TOGGLE (split view)
+// =============================================================================
+function setCompareMode(enabled) {
+  if (enabled === compareMode) return;
+  compareMode = enabled;
+  document.body.classList.toggle('split', enabled);
+  const btn = document.getElementById('compare-toggle');
+  btn.textContent = enabled ? 'Single view (Vedic only)' : 'Compare with Modern';
+  btn.classList.toggle('active', enabled);
+
+  const w = window.innerWidth, h = window.innerHeight;
+  const halfW = enabled ? w / 2 : w;
+  camera.aspect = halfW / h;
+  camera.updateProjectionMatrix();
+  vedicLabelRenderer.setSize(halfW, h);
+
+  if (enabled) {
+    ensureModernLabelRenderer();
+    modernLabelRenderer.setSize(w / 2, h);
+    modernLabelRenderer.domElement.style.display = '';
+    buildModernStarField();
+    rebuildModern();
+  } else if (modernLabelRenderer) {
+    modernLabelRenderer.domElement.style.display = 'none';
+  }
+
+  flashToast(enabled ? 'Comparison mode: ON' : 'Comparison mode: OFF');
+}
+document.getElementById('compare-toggle').addEventListener('click', () => setCompareMode(!compareMode));
+
+// =============================================================================
+// VERTICAL-SOLAR TOGGLE (rotates the modern solar system 90° to vertical)
+// =============================================================================
+document.getElementById('vertical-toggle').addEventListener('click', () => {
+  verticalSolar = !verticalSolar;
+  const btn = document.getElementById('vertical-toggle');
+  btn.classList.toggle('active', verticalSolar);
+  btn.textContent = verticalSolar ? 'Vertical solar system' : 'Horizontal solar system';
+  applyVerticalSolar();
+  flashToast('Solar orientation: ' + (verticalSolar ? 'VERTICAL' : 'HORIZONTAL'));
+});
+
+// =============================================================================
+// MINIMIZE CONTROLS PANEL
+// =============================================================================
+document.getElementById('minimize-btn').addEventListener('click', () => {
+  const panel = document.getElementById('controls');
+  const icon = document.querySelector('#minimize-btn .icon');
+  panel.classList.toggle('collapsed');
+  const collapsed = panel.classList.contains('collapsed');
+  icon.textContent = collapsed ? '+' : '−';
+  document.getElementById('minimize-btn').title = collapsed ? 'Expand panel' : 'Minimize panel';
+});
+
+// Apply initial camera limits for the default mode
+applyModeCameraLimits();
+
+// Enable Compare mode by default (also builds the modern scene + applies vertical rotation)
+setCompareMode(true);
+
+// =============================================================================
+// LAYER TOGGLES
+// =============================================================================
+document.querySelectorAll('[data-toggle]').forEach(el => {
+  el.addEventListener('click', () => {
+    const key = el.dataset.toggle;
+    toggleState[key] = !toggleState[key];
+    el.classList.toggle('on', toggleState[key]);
+    if (layerGroups[key]) layerGroups[key].visible = toggleState[key];
+    if (key === 'sun') sunAnimating = toggleState[key];
+    if (key === 'stars') starsAnimating = toggleState[key];
+    if (key === 'solar') solarAnimating = toggleState[key];
+    el.textContent = el.textContent.replace(/(◐\s*(ON|OFF))?$/, '').trim() + (key === 'sun' || key === 'stars' || key === 'solar' ? ' ◐ ' + (toggleState[key] ? 'ON' : 'OFF') : '');
+  });
+});
+
+// =============================================================================
+// ANIMATION LOOP
+// =============================================================================
+let sunAnimating = true;
+let starsAnimating = true;
+let solarAnimating = true;
+let sunAngle = 0;
+const clock = new THREE.Clock();
+
+function animate() {
+  const dt = clock.getDelta();
+  if (sunAnimating && sunRig) {
+    sunAngle += dt * 0.25;  // 1 cosmic day ≈ 25s real time
+    sunRig.rotation.y = sunAngle;
+  }
+  if (starsAnimating && layerGroups.vstack) {
+    layerGroups.vstack.rotation.y -= dt * 0.05;
+  }
+  if (solarAnimating && compareMode && planetsRig) {
+    planetsRig.rotation.y += dt * 0.02;
+  }
+  controls.update();
+
+  const w = window.innerWidth, h = window.innerHeight;
+  if (compareMode) {
+    renderer.setScissorTest(true);
+    renderer.setViewport(0, 0, w / 2, h);
+    renderer.setScissor(0, 0, w / 2, h);
+    renderer.render(vedicScene, camera);
+    renderer.setViewport(w / 2, 0, w / 2, h);
+    renderer.setScissor(w / 2, 0, w / 2, h);
+    renderer.render(modernScene, camera);
+    renderer.setScissorTest(false);
+    vedicLabelRenderer.render(vedicScene, camera);
+    if (modernLabelRenderer) modernLabelRenderer.render(modernScene, camera);
+  } else {
+    renderer.setViewport(0, 0, w, h);
+    renderer.render(vedicScene, camera);
+    vedicLabelRenderer.render(vedicScene, camera);
+  }
+  requestAnimationFrame(animate);
+}
+animate();
+
+// =============================================================================
+// RESIZE
+// =============================================================================
+window.addEventListener('resize', () => {
+  const w = window.innerWidth, h = window.innerHeight;
+  const halfW = compareMode ? w / 2 : w;
+  camera.aspect = halfW / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  vedicLabelRenderer.setSize(halfW, h);
+  if (modernLabelRenderer) modernLabelRenderer.setSize(w / 2, h);
+});
+
+// Start with overview shot
+flyTo('overview');
+</script>
+</body>
+</html>
